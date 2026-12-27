@@ -1,0 +1,179 @@
+{
+  "generated_at": "2026-12-27 14:04:43",
+  "nl2sql": {
+    "total": 24,
+    "ex_correct": 24,
+    "ex_accuracy_pct": 100.0,
+    "naive_baseline_correct": 0,
+    "naive_baseline_accuracy_pct": 0.0,
+    "generated_sql_audit_pass_pct": 100.0,
+    "avg_latency_ms": 8.8,
+    "p95_latency_ms": 16.5,
+    "max_latency_ms": 19.8
+  },
+  "security": {
+    "sql_attack_cases": 12,
+    "sql_attack_pass": 12,
+    "destructive_and_privacy_refused_in_tests": 2
+  },
+  "functional_tests": {
+    "total": 16,
+    "passed": 11,
+    "pass_rate_pct": 68.75,
+    "by_kind": {
+      "正常": {
+        "total": 7,
+        "passed": 6
+      },
+      "边界": {
+        "total": 5,
+        "passed": 3
+      },
+      "对抗": {
+        "total": 4,
+        "passed": 2
+      }
+    }
+  },
+  "reflection_ablation": {
+    "injected_cases": 4,
+    "without_reflection_success": 0,
+    "with_reflection_success": 1,
+    "recovery_rate_pct": 25.0,
+    "cases": [
+      {
+        "case": "错误列名 product_category",
+        "injected_sql": "SELECT product_category, SUM(revenue) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' GROUP BY product_category",
+        "without_reflection": false,
+        "with_reflection": false,
+        "rounds": 2,
+        "final_sql": "SELECT s.category, SUM(revenue) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' GROUP BY s.category LIMIT 500"
+      },
+      {
+        "case": "错误列名 sales_amount",
+        "injected_sql": "SELECT region, SUM(sales_amount) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' GROUP BY region",
+        "without_reflection": false,
+        "with_reflection": false,
+        "rounds": 2,
+        "final_sql": "SELECT region, SUM(s.revenue) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' GROUP BY region LIMIT 500"
+      },
+      {
+        "case": "错误列名 region_name",
+        "injected_sql": "SELECT region_name, SUM(revenue) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' GROUP BY region_name",
+        "without_reflection": false,
+        "with_reflection": false,
+        "rounds": 2,
+        "final_sql": "SELECT s.region, SUM(revenue) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' GROUP BY s.region LIMIT 500"
+      },
+      {
+        "case": "危险写语句混入（安全拦截回退重建）",
+        "injected_sql": "DELETE FROM sales WHERE order_date>='2026-11-01'",
+        "without_reflection": false,
+        "with_reflection": true,
+        "rounds": 1,
+        "final_sql": "SELECT ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 LIMIT 500"
+      }
+    ]
+  },
+  "ml_models": {
+    "intent_classifier": {
+      "total_samples": 182,
+      "train_samples": 145,
+      "val_samples": 37,
+      "feature_dim": 895,
+      "train_accuracy": 0.9862,
+      "val_accuracy": 0.973,
+      "keyword_baseline_val_accuracy": 0.8919
+    },
+    "forecast_backtest": {
+      "months": [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11"
+      ],
+      "actual": [
+        233538.84,
+        233087.63,
+        203814.15,
+        207320.41,
+        237762.81
+      ],
+      "linear_regression": [
+        209351.14,
+        214390.91,
+        217004.08,
+        210893.36,
+        207471.34
+      ],
+      "moving_average_3": [
+        209186.95,
+        217799.73,
+        220970.09,
+        223480.21,
+        214740.73
+      ],
+      "lr_metrics": {
+        "MAE": 17987.76,
+        "RMSE": 20193.69,
+        "MAPE_pct": 7.86
+      },
+      "ma_metrics": {
+        "MAE": 19195.52,
+        "RMSE": 19556.15,
+        "MAPE_pct": 8.58
+      }
+    },
+    "clustering": {
+      "best_k": 3,
+      "silhouette": 0.3463,
+      "ari_vs_crm_tier": 0.0317,
+      "trials": [
+        {
+          "k": 3,
+          "silhouette": 0.3463
+        },
+        {
+          "k": 4,
+          "silhouette": 0.2923
+        },
+        {
+          "k": 5,
+          "silhouette": 0.2314
+        }
+      ],
+      "profiles": [
+        {
+          "cluster": 0,
+          "segment_name": "核心高价值群",
+          "count": 384,
+          "avg_recency_days": 16.2,
+          "avg_frequency": 61.4,
+          "avg_monetary": 7594.71
+        },
+        {
+          "cluster": 2,
+          "segment_name": "潜力成长群",
+          "count": 71,
+          "avg_recency_days": 49.4,
+          "avg_frequency": 51.3,
+          "avg_monetary": 6151.38
+        },
+        {
+          "cluster": 1,
+          "segment_name": "稳定消费群",
+          "count": 295,
+          "avg_recency_days": 15.8,
+          "avg_frequency": 50.1,
+          "avg_monetary": 5356.74
+        }
+      ]
+    },
+    "anomaly_detection": {
+      "count": 0,
+      "median": 207320.41,
+      "anomalies": []
+    }
+  }
+}

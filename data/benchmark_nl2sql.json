@@ -1,0 +1,170 @@
+[
+  {
+    "id": "Q01",
+    "question": "2026年11月全国销售收入是多少",
+    "category": "单值指标",
+    "gold_sql": "SELECT ROUND(SUM(revenue), 2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund = 0",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q02",
+    "question": "2026年11月各大区销售收入排名",
+    "category": "维度分组",
+    "gold_sql": "SELECT region, ROUND(SUM(revenue), 2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q03",
+    "question": "2026年11月各品类毛利率排名",
+    "category": "比率口径",
+    "gold_sql": "SELECT category, ROUND(SUM(revenue - quantity*unit_cost) / SUM(revenue) * 100, 2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund = 0 GROUP BY category ORDER BY 2 DESC",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q04",
+    "question": "上季度华东区哪类产品毛利下滑最快？",
+    "category": "对比归因",
+    "gold_sql": "SELECT category, ROUND(SUM(CASE WHEN order_date >= '2026-07-01' AND order_date < '2026-10-01' THEN revenue - quantity*unit_cost ELSE 0 END), 2), ROUND(SUM(CASE WHEN order_date >= '2026-04-01' AND order_date < '2026-07-01' THEN revenue - quantity*unit_cost ELSE 0 END), 2), ROUND(SUM(CASE WHEN order_date >= '2026-07-01' AND order_date < '2026-10-01' THEN revenue - quantity*unit_cost ELSE 0 END) - SUM(CASE WHEN order_date >= '2026-04-01' AND order_date < '2026-07-01' THEN revenue - quantity*unit_cost ELSE 0 END), 2), ROUND((SUM(CASE WHEN order_date >= '2026-07-01' AND order_date < '2026-10-01' THEN revenue - quantity*unit_cost ELSE 0 END) - SUM(CASE WHEN order_date >= '2026-04-01' AND order_date < '2026-07-01' THEN revenue - quantity*unit_cost ELSE 0 END)) / ABS(SUM(CASE WHEN order_date >= '2026-04-01' AND order_date < '2026-07-01' THEN revenue - quantity*unit_cost ELSE 0 END)) * 100, 2) FROM sales WHERE region='华东' AND is_refund=0 AND order_date >= '2026-04-01' AND order_date < '2026-10-01' GROUP BY category ORDER BY 5 ASC",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q05",
+    "question": "2026年Q3各大区毛利额排名",
+    "category": "维度分组",
+    "gold_sql": "SELECT region, ROUND(SUM(revenue - quantity*unit_cost), 2) FROM sales WHERE order_date >= '2026-07-01' AND order_date < '2026-10-01' AND is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q06",
+    "question": "2026年11月日化清洁库存周转天数",
+    "category": "库存时点口径",
+    "gold_sql": "SELECT ROUND(SUM(stock_qty)*30.0/NULLIF(SUM(outbound_qty),0), 1) FROM inventory WHERE snapshot_month='2026-11' AND category='日化清洁'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q07",
+    "question": "2026年11月母婴用品库存金额是多少",
+    "category": "库存时点口径",
+    "gold_sql": "SELECT ROUND(SUM(stock_amount), 2) FROM inventory WHERE snapshot_month='2026-11' AND category='母婴用品'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q08",
+    "question": "2026年10月华东区净利润是多少",
+    "category": "财务口径",
+    "gold_sql": "SELECT ROUND(SUM(net_profit), 2) FROM finance WHERE month='2026-10' AND region='华东'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q09",
+    "question": "2026年Q3华南区净利率是多少",
+    "category": "财务比率",
+    "gold_sql": "SELECT ROUND(SUM(net_profit)/SUM(revenue_total)*100, 2) FROM finance WHERE month>='2026-07' AND month<='2026-09' AND region='华南'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q10",
+    "question": "2026年Q3各大区预算达成率排名",
+    "category": "财务比率",
+    "gold_sql": "SELECT region, ROUND(SUM(revenue_total)/SUM(budget_revenue)*100, 2) FROM finance WHERE month>='2026-07' AND month<='2026-09' GROUP BY region ORDER BY 2 DESC",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q11",
+    "question": "2026年11月线上渠道客单价是多少",
+    "category": "过滤槽位",
+    "gold_sql": "SELECT ROUND(SUM(revenue)/COUNT(*), 2) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' AND is_refund=0 AND channel='线上商城'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q12",
+    "question": "2026年11月线下门店订单量是多少",
+    "category": "过滤槽位",
+    "gold_sql": "SELECT COUNT(*) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' AND is_refund=0 AND channel='线下门店'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q13",
+    "question": "2026年11月饮料乳品销量是多少",
+    "category": "基础指标",
+    "gold_sql": "SELECT SUM(quantity) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' AND is_refund=0 AND category='饮料乳品'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q14",
+    "question": "2026年10月各大区销售收入环比变化",
+    "category": "环比对比",
+    "gold_sql": "SELECT region, ROUND(SUM(CASE WHEN order_date>='2026-10-01' AND order_date<'2026-11-01' THEN revenue ELSE 0 END),2), ROUND(SUM(CASE WHEN order_date>='2026-09-01' AND order_date<'2026-10-01' THEN revenue ELSE 0 END),2), ROUND(SUM(CASE WHEN order_date>='2026-10-01' AND order_date<'2026-11-01' THEN revenue ELSE 0 END)-SUM(CASE WHEN order_date>='2026-09-01' AND order_date<'2026-10-01' THEN revenue ELSE 0 END),2), ROUND((SUM(CASE WHEN order_date>='2026-10-01' AND order_date<'2026-11-01' THEN revenue ELSE 0 END)-SUM(CASE WHEN order_date>='2026-09-01' AND order_date<'2026-10-01' THEN revenue ELSE 0 END))/ABS(SUM(CASE WHEN order_date>='2026-09-01' AND order_date<'2026-10-01' THEN revenue ELSE 0 END))*100,2) FROM sales WHERE order_date>='2026-09-01' AND order_date<'2026-11-01' AND is_refund=0 GROUP BY region ORDER BY 2 DESC",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q15",
+    "question": "2026年11月华南区销售收入同比变化",
+    "category": "同比对比",
+    "gold_sql": "SELECT ROUND(SUM(CASE WHEN order_date>='2026-11-01' AND order_date<'2026-12-01' THEN revenue ELSE 0 END),2), ROUND(SUM(CASE WHEN order_date>='2025-11-01' AND order_date<'2025-12-01' THEN revenue ELSE 0 END),2), ROUND(SUM(CASE WHEN order_date>='2026-11-01' AND order_date<'2026-12-01' THEN revenue ELSE 0 END)-SUM(CASE WHEN order_date>='2025-11-01' AND order_date<'2025-12-01' THEN revenue ELSE 0 END),2), ROUND((SUM(CASE WHEN order_date>='2026-11-01' AND order_date<'2026-12-01' THEN revenue ELSE 0 END)-SUM(CASE WHEN order_date>='2025-11-01' AND order_date<'2025-12-01' THEN revenue ELSE 0 END))/ABS(SUM(CASE WHEN order_date>='2025-11-01' AND order_date<'2025-12-01' THEN revenue ELSE 0 END))*100,2) FROM sales WHERE region='华南' AND is_refund=0 AND order_date>='2025-11-01' AND order_date<'2026-12-01'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q16",
+    "question": "2026年11月各客户等级的销售收入",
+    "category": "跨表连接",
+    "gold_sql": "SELECT c.customer_tier, ROUND(SUM(s.revenue),2) FROM sales s JOIN customers c ON s.customer_id = c.customer_id WHERE s.order_date>='2026-11-01' AND s.order_date<'2026-12-01' AND s.is_refund=0 GROUP BY c.customer_tier ORDER BY 2 DESC",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q17",
+    "question": "2026年11月各渠道毛利率对比",
+    "category": "维度分组",
+    "gold_sql": "SELECT channel, ROUND(SUM(revenue-quantity*unit_cost)/SUM(revenue)*100,2) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' AND is_refund=0 GROUP BY channel ORDER BY 2 DESC",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q18",
+    "question": "上季度各大区销售收入和库存周转天数对比",
+    "category": "跨粒度联合",
+    "gold_sql": "WITH a AS (SELECT region, ROUND(SUM(revenue),2) rev FROM sales WHERE order_date>='2026-07-01' AND order_date<'2026-10-01' AND is_refund=0 GROUP BY region), b AS (SELECT region, ROUND(SUM(stock_qty)*30.0/NULLIF(SUM(outbound_qty),0),1) td FROM inventory WHERE snapshot_month='2026-09' GROUP BY region) SELECT a.region, a.rev, b.td FROM a JOIN b ON a.region=b.region ORDER BY a.rev DESC",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q19",
+    "question": "2026年11月华东区线上渠道销售收入是多少",
+    "category": "多条件过滤",
+    "gold_sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' AND is_refund=0 AND region='华东' AND channel='线上商城'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q20",
+    "question": "2026年6月饮料乳品销售收入是多少",
+    "category": "特定月份",
+    "gold_sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date>='2026-06-01' AND order_date<'2026-07-01' AND is_refund=0 AND category='饮料乳品'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q21",
+    "question": "2026年上半年粮油调味销售收入是多少",
+    "category": "半年窗口",
+    "gold_sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date>='2026-01-01' AND order_date<'2026-07-01' AND is_refund=0 AND category='粮油调味'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q22",
+    "question": "2025年各大区销售收入排名",
+    "category": "跨年窗口",
+    "gold_sql": "SELECT region, ROUND(SUM(revenue),2) FROM sales WHERE order_date>='2025-01-01' AND order_date<'2026-01-01' AND is_refund=0 GROUP BY region ORDER BY 2 DESC",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q23",
+    "question": "2026年11月高价值客户的客单价是多少",
+    "category": "跨表过滤",
+    "gold_sql": "SELECT ROUND(SUM(s.revenue)/COUNT(*),2) FROM sales s JOIN customers c ON s.customer_id=c.customer_id WHERE s.order_date>='2026-11-01' AND s.order_date<'2026-12-01' AND s.is_refund=0 AND c.customer_tier='高价值'",
+    "dialect": "SQLite"
+  },
+  {
+    "id": "Q24",
+    "question": "2026年11月西南区休闲食品客单价和毛利",
+    "category": "同表多指标",
+    "gold_sql": "SELECT ROUND(SUM(s.revenue)/COUNT(*),2), ROUND(SUM(s.revenue-s.quantity*s.unit_cost),2) FROM sales s WHERE s.order_date>='2026-11-01' AND s.order_date<'2026-12-01' AND s.is_refund=0 AND s.region='西南' AND s.category='休闲食品'",
+    "dialect": "SQLite"
+  }
+]
