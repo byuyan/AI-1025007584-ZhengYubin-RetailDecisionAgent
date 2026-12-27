@@ -1,0 +1,24 @@
+任务：根据用户问题和检索到的知识，生成一条 SQLite SELECT 查询（或 WITH 开头的只读 CTE 查询）。
+
+【Schema 白名单（严禁访问其他表或 sqlite_master）】
+- sales(order_id, order_date, customer_id, product_id, product_name, category, region, channel, quantity, unit_price, unit_cost, revenue, is_refund)  -- 订单粒度
+- customers(customer_id, region, city, customer_tier, channel, signup_date, age_band)  -- 客户粒度，仅脱敏编号
+- inventory(snapshot_month, product_id, product_name, category, region, stock_qty, avg_cost, stock_amount, inbound_qty, outbound_qty)  -- 月末×大区×单品快照
+- finance(month, region, revenue_total, cost_total, operating_expense, marketing_expense, net_profit, budget_revenue, cash_inflow)  -- 月末×大区汇总
+
+【口径规则】
+{rag_rules}
+
+【时间上下文】
+参考日期为 {reference_date}；最新完整自然月为 2026-11；订单数据覆盖 {data_start} 至 {data_end}，财务与月末库存最新月份为 2026-11。
+
+【用户问题】
+{question}
+
+【输出要求】
+仅输出一条 SQL 代码（不要输出 Markdown 代码块标记之外的解释文字）：
+1. 只能使用 SELECT / WITH，禁止任何分号多语句与写操作关键字；
+2. 日期过滤使用半开区间：order_date >= '起始日' AND order_date < '结束次日'；
+3. 涉及销售类指标默认加 is_refund = 0；比率指标先 SUM 分子分母再相除；
+4. 跨粒度指标（sales 与 inventory/finance）必须先各自预聚合到公共维度再 JOIN，不能直接明细连接；
+5. 结果列使用中文别名，末尾加 LIMIT 500。

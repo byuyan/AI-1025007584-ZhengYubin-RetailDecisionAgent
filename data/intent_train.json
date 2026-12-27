@@ -1,0 +1,730 @@
+[
+  {
+    "text": "2026年11月华东区销售收入是多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "上季度各大区毛利率排名",
+    "label": "metric_query"
+  },
+  {
+    "text": "去年全年净利润合计多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "本月线上渠道销量怎么样",
+    "label": "metric_query"
+  },
+  {
+    "text": "哪个品类客单价最高",
+    "label": "metric_query"
+  },
+  {
+    "text": "华南区上季度毛利额环比变化",
+    "label": "metric_query"
+  },
+  {
+    "text": "今年各渠道订单量占比分别是多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "2026年10月日化清洁库存周转天数",
+    "label": "metric_query"
+  },
+  {
+    "text": "各大区预算达成率有没有超过百分之百",
+    "label": "metric_query"
+  },
+  {
+    "text": "11月销售额最高的五个商品是什么",
+    "label": "metric_query"
+  },
+  {
+    "text": "饮料乳品去年的销售收入是多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "最近一个完整月的客单价",
+    "label": "metric_query"
+  },
+  {
+    "text": "华北地区今年净利润是多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "食品类和日化类哪个毛利率高",
+    "label": "metric_query"
+  },
+  {
+    "text": "第四季度线上订单占比多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "帮我查一下西南区本月销售额",
+    "label": "metric_query"
+  },
+  {
+    "text": "各品类在2026年三季度的毛利率对比",
+    "label": "metric_query"
+  },
+  {
+    "text": "上个月母婴用品卖了多少件",
+    "label": "metric_query"
+  },
+  {
+    "text": "今年每个月销售收入汇总表",
+    "label": "metric_query"
+  },
+  {
+    "text": "社区团购渠道的客单价是多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "净利率最高的大区是哪个",
+    "label": "metric_query"
+  },
+  {
+    "text": "华南区2026年9月毛利额",
+    "label": "metric_query"
+  },
+  {
+    "text": "本季度各大区净利润分别是多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "华东区抽纸的销量排名",
+    "label": "metric_query"
+  },
+  {
+    "text": "粮油类上个月销售额环比增长多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "各城市客户数量分布情况",
+    "label": "metric_query"
+  },
+  {
+    "text": "2025年全年销售额是多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "11月份库存金额最大的品类有哪些",
+    "label": "metric_query"
+  },
+  {
+    "text": "财务口径上季度华东营业收入是多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "各大区经营现金流入排名",
+    "label": "metric_query"
+  },
+  {
+    "text": "华东区2026年第三季度的毛利比二季度变化了多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "本月各品类销售收入同比去年变化",
+    "label": "metric_query"
+  },
+  {
+    "text": "上海和杭州客户数量各有多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "高价值客户贡献了多少销售额",
+    "label": "metric_query"
+  },
+  {
+    "text": "线上和线下渠道哪个毛利率更高",
+    "label": "metric_query"
+  },
+  {
+    "text": "儿童辅食米粉今年卖了多少钱",
+    "label": "metric_query"
+  },
+  {
+    "text": "哪个大区库存周转最快",
+    "label": "metric_query"
+  },
+  {
+    "text": "公司今年总营收有多少",
+    "label": "metric_query"
+  },
+  {
+    "text": "帮我预测一下未来三个月的销售收入走势",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "下个月的营收大概能到多少",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "用线性回归预测明年一季度销售额",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "接下来三个月销量趋势会怎么样",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "预测一下12月的销售收入",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "根据历史数据预估未来营收",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "未来三个月各月营收的预测区间是多少",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "模型预测下季度销售能不能破纪录",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "帮我做一下未来需求预测",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "按季节性趋势预估接下来几个月的销售额",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "预测华东区接下来三个月的收入趋势",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "用移动平均和回归对比一下预测效果",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "预估下个月线上渠道的销售额",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "下半年之后的销售趋势会怎样",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "测算一下未来三个月平均营收规模",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "如果按现在的增长趋势，明年1月营收是多少",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "预测未来两个季度的收入变化方向",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "帮我估算年末最后一个月的销售",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "历史趋势外推下月销售额大概是多少",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "接下来营收的置信区间范围是多少",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "预测一下Q1的销售收入",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "模型对未来三个月的预测结果给我看看",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "用回归方程拟合月度营收并预测未来",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "预估2027年1月的收入规模",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "未来三个月销量预计增长还是下滑",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "按季节周期模型预测下个月的营收",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "给我一份未来三个月的营收预测表",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "预测结果和移动平均哪个更准",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "帮我做月度营收的趋势外推",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "明年的销售旺季预计在什么时候",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "根据过去两年的数据预测接下来三个月收入",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "算一下预测模型的MAPE误差是多少",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "用线性回归模型做需求预测",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "预测一下明年春节前的销售情况",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "接下来三个月的收入区间估一下",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "模型回测误差和未来预测一起给我看",
+    "label": "trend_forecast"
+  },
+  {
+    "text": "帮我做一下客户分群",
+    "label": "customer_segment"
+  },
+  {
+    "text": "用K-means把客户按价值分成几类",
+    "label": "customer_segment"
+  },
+  {
+    "text": "对客户做RFM聚类分析",
+    "label": "customer_segment"
+  },
+  {
+    "text": "把高价值客户和沉睡客户区分开",
+    "label": "customer_segment"
+  },
+  {
+    "text": "客户价值分层结果怎么样",
+    "label": "customer_segment"
+  },
+  {
+    "text": "分析一下客户群体结构",
+    "label": "customer_segment"
+  },
+  {
+    "text": "哪些客户属于高流失风险群",
+    "label": "customer_segment"
+  },
+  {
+    "text": "按最近购买时间和消费金额给客户聚类",
+    "label": "customer_segment"
+  },
+  {
+    "text": "客户分层和CRM标签一致吗",
+    "label": "customer_segment"
+  },
+  {
+    "text": "帮我跑一下K-means客户聚类",
+    "label": "customer_segment"
+  },
+  {
+    "text": "各客户分群的平均消费金额是多少",
+    "label": "customer_segment"
+  },
+  {
+    "text": "沉睡客户占比有多少",
+    "label": "customer_segment"
+  },
+  {
+    "text": "客户群聚类轮廓系数是多少",
+    "label": "customer_segment"
+  },
+  {
+    "text": "做一下客户生命周期价值分层",
+    "label": "customer_segment"
+  },
+  {
+    "text": "把客户分为核心高价值和潜力成长几类",
+    "label": "customer_segment"
+  },
+  {
+    "text": "分析一下各分群客户的购买频次",
+    "label": "customer_segment"
+  },
+  {
+    "text": "客户分群结果能给运营什么建议",
+    "label": "customer_segment"
+  },
+  {
+    "text": "按消费金额给客户分个层",
+    "label": "customer_segment"
+  },
+  {
+    "text": "聚类模型把客户分成了几群",
+    "label": "customer_segment"
+  },
+  {
+    "text": "各个客户群的最近活跃天数是多少",
+    "label": "customer_segment"
+  },
+  {
+    "text": "哪些客户群最值得我们重点维护",
+    "label": "customer_segment"
+  },
+  {
+    "text": "客户聚类结果和原有客户等级差别大吗",
+    "label": "customer_segment"
+  },
+  {
+    "text": "用机器学习算法做客户细分",
+    "label": "customer_segment"
+  },
+  {
+    "text": "看看不同价值客户的分布情况",
+    "label": "customer_segment"
+  },
+  {
+    "text": "帮我识别出最有潜力的成长客户群",
+    "label": "customer_segment"
+  },
+  {
+    "text": "客户分群的散点图给我画出来",
+    "label": "customer_segment"
+  },
+  {
+    "text": "RFM模型分群结果是什么",
+    "label": "customer_segment"
+  },
+  {
+    "text": "高价值群的客户人均贡献多少钱",
+    "label": "customer_segment"
+  },
+  {
+    "text": "哪些客户属于低活跃客户群",
+    "label": "customer_segment"
+  },
+  {
+    "text": "把客户按价值高低排序分组",
+    "label": "customer_segment"
+  },
+  {
+    "text": "给我看一下客户分群画像",
+    "label": "customer_segment"
+  },
+  {
+    "text": "聚类成3类还是4类更合理",
+    "label": "customer_segment"
+  },
+  {
+    "text": "客户群体里高价值人群占比多少",
+    "label": "customer_segment"
+  },
+  {
+    "text": "分群之后每群人分别怎么运营",
+    "label": "customer_segment"
+  },
+  {
+    "text": "分析各客户群的交易频率差异",
+    "label": "customer_segment"
+  },
+  {
+    "text": "跑一下客户RFM特征聚类",
+    "label": "customer_segment"
+  },
+  {
+    "text": "帮我检测一下最近销售收入有没有异常波动",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "哪个月的销售额反常偏低",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "近期销售数据有没有异常突增",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "用异常检测算法找出波动异常的月份",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "销售收入中位数偏离最大的月份有哪些",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "有没有哪个月数据不对劲",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "检查一下月度营收是否出现异常值",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "帮我找一下销售暴跌的时间点",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "销售额波动最异常的是哪个月",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "检测一下财务收入有没有异常跳变",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "用MAD方法检测异常月份",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "哪些月份的收入偏离正常水平超过阈值",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "销量数据有没有异常下滑",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "帮我排查一下营收曲线的异常点",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "哪个月销售表现最反常",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "找出销售收入里的离群点",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "最近几个月的异常波动检查一下",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "营收环比暴跌的月份帮我找出来",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "日销售额或者月销售额有没有离群值",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "检测华东区月度收入的异常波动",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "哪个品类销量异常波动最大",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "帮我看一下数据里有没有极端异常值",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "收入异常偏低的月份是什么原因",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "做一个月度异常检测",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "把偏离历史中位数三倍以上的月份找出来",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "检测一下财务数据里有没有异常点",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "异常月份的偏离百分比是多少",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "毛利异常下降的月份有哪些",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "稳健Z分数检测一下收入异常",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "有没有收入突然暴涨或暴跌的月份",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "跑一下异常检测模型看看结果",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "给我列出所有触发异常预警的月份",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "销售收入离群值检测",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "哪些月份偏离正常区间最明显",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "营收曲线里有没有需要预警的异常点",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "帮我诊断一下异常销售月份",
+    "label": "anomaly_check"
+  },
+  {
+    "text": "如果提价5%对毛利会有什么影响",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "调价模拟一下降价8%后的收入变化",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "洗衣液涨价10%利润会变多少",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "帮我模拟一下产品调价的情景",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "如果全线降价3%收入能不能增长",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "做一做价格敏感性分析",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "补货模拟：如果库存增加20%周转天数怎么变",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "模拟一下下月备货量翻倍对库存的影响",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "情景模拟一下毛利率提升两个点",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "华东区日化如果提价8%能挽回多少毛利",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "假如销量下滑10%同时涨价5%利润怎么变",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "调价情景测算帮我跑一下",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "模拟促销降价对净利润的影响",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "价格弹性假设下模拟收入变化",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "假如库存积压增加三成资金占用多少",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "如果给到九五折优惠券后毛利剩多少",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "测算一下涨价和降价的盈亏平衡点",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "模拟不同折扣力度下的毛利表现",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "降价5%需要多卖多少件才能保本",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "帮我模拟一下销量上涨但单价下调的情况",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "做一组调价方案的情景对比",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "情景模拟：原材料成本上涨5%怎么办",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "模拟一下成本上涨但售价不变时的毛利",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "如果补货50万件库存周转会变慢吗",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "调价模拟给我看涨价3%和涨价5%的差别",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "假设促销降价8%，需要销量增长多少才不亏",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "模拟一下下月补货后的资金占用",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "价格敏感性测算模型帮我跑一下",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "模拟不同涨价幅度对净利润的影响",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "如果渠道返点增加一个点利润少多少",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "帮我测算调价后毛利率的变化",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "模拟销量不变时成本下降5%的收益",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "补货策略的情景模拟做一下",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "模拟一下极端行情下销量跌20%的情况",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "不同折扣率下的利润变化表给我",
+    "label": "scenario_sim"
+  },
+  {
+    "text": "如果售价下调而成本上涨会怎样",
+    "label": "scenario_sim"
+  }
+]

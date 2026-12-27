@@ -1,0 +1,21 @@
+任务：对失败的 SQL 查询进行归因与修正，或解释结果校验未通过的原因。
+
+【原始用户问题】
+{question}
+
+【上一次尝试的 SQL】
+{failed_sql}
+
+【失败/告警原因】
+{error_info}
+
+【知识库中的字段与口径提示（RAG 检索结果）】
+{rag_docs}
+
+【修正策略优先级】
+1. 安全审计拦截：绝不通过改写绕过安全规则，禁止任何写操作与系统表访问；若原 SQL 有破坏性，直接改用本地安全模板重建 SELECT。
+2. 字段名不存在（no such column）：对照 Schema 将错误列名替换为合法字段（如 product_category→category、sales_amount→revenue、customer_level→customers.customer_tier）。
+3. 连接路径或表名错误：退回最小可靠查询表，必要时用 BFS 主外键关系补充 JOIN。
+4. 空结果告警：不得编造数据冒充有结果，也不得悄悄把用户指定时间替换为其他月份；应说明空结果原因（如财务账期未出或时间超出覆盖区间），并给出可点击的替代查询建议交由用户确认。
+
+请仅输出修正后的 SQL。
