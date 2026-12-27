@@ -1,0 +1,500 @@
+[
+  {
+    "id": "Q01",
+    "question": "2026年11月全国销售收入是多少",
+    "category": "单值指标",
+    "gold_sql": "SELECT ROUND(SUM(revenue), 2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund = 0",
+    "agent_sql": "SELECT ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": true,
+    "naive_sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+    "row_count": 1,
+    "latency_ms": 15.8,
+    "agent_first_row": [
+      237762.81
+    ],
+    "gold_first_row": [
+      237762.81
+    ]
+  },
+  {
+    "id": "Q02",
+    "question": "2026年11月各大区销售收入排名",
+    "category": "维度分组",
+    "gold_sql": "SELECT region, ROUND(SUM(revenue), 2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+    "agent_sql": "SELECT s.region AS [大区], ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 GROUP BY s.region ORDER BY [销售收入] DESC LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": true,
+    "naive_sql": "SELECT region, SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+    "row_count": 5,
+    "latency_ms": 5.5,
+    "agent_first_row": [
+      "华东",
+      77714.69
+    ],
+    "gold_first_row": [
+      "华东",
+      77714.69
+    ]
+  },
+  {
+    "id": "Q03",
+    "question": "2026年11月各品类毛利率排名",
+    "category": "比率口径",
+    "gold_sql": "SELECT category, ROUND(SUM(revenue - quantity*unit_cost) / SUM(revenue) * 100, 2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund = 0 GROUP BY category ORDER BY 2 DESC",
+    "agent_sql": "SELECT s.category AS [品类], ROUND(SUM(s.revenue - s.quantity * s.unit_cost) / NULLIF(SUM(s.revenue), 0) * 100, 2) AS [毛利率] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 GROUP BY s.category ORDER BY [毛利率] DESC LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT category, AVG((revenue-quantity*unit_cost)/revenue)*100 FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0 GROUP BY category ORDER BY 2 DESC",
+    "row_count": 5,
+    "latency_ms": 6.5,
+    "agent_first_row": [
+      "日化清洁",
+      41.15
+    ],
+    "gold_first_row": [
+      "日化清洁",
+      41.15
+    ]
+  },
+  {
+    "id": "Q04",
+    "question": "上季度华东区哪类产品毛利下滑最快？",
+    "category": "对比归因",
+    "gold_sql": "SELECT category, ROUND(SUM(CASE WHEN order_date >= '2026-07-01' AND order_date < '2026-10-01' THEN revenue - quantity*unit_cost ELSE 0 END), 2), ROUND(SUM(CASE WHEN order_date >= '2026-04-01' AND order_date < '2026-07-01' THEN revenue - quantity*unit_cost ELSE 0 END), 2), ROUND(SUM(CASE WHEN order_date >= '2026-07-01' AND order_date < '2026-10-01' THEN revenue - quantity*unit_cost ELSE 0 END) - SUM(CASE WHEN order_date >= '2026-04-01' AND order_date < '2026-07-01' THEN revenue - quantity*unit_cost ELSE 0 END), 2), ROUND((SUM(CASE WHEN order_date >= '2026-07-01' AND order_date < '2026-10-01' THEN revenue - quantity*unit_cost ELSE 0 END) - SUM(CASE WHEN order_date >= '2026-04-01' AND order_date < '2026-07-01' THEN revenue - quantity*unit_cost ELSE 0 END)) / ABS(SUM(CASE WHEN order_date >= '2026-04-01' AND order_date < '2026-07-01' THEN revenue - quantity*unit_cost ELSE 0 END)) * 100, 2) FROM sales WHERE region='华东' AND is_refund=0 AND order_date >= '2026-04-01' AND order_date < '2026-10-01' GROUP BY category ORDER BY 5 ASC",
+    "agent_sql": "SELECT *, ROUND(本期值 - 上期值, 2) AS 变化值, CASE WHEN 上期值 = 0 THEN NULL ELSE ROUND((本期值 - 上期值) / ABS(上期值) * 100, 2) END AS 变化率_pct FROM (SELECT s.category AS [品类], ROUND(SUM(CASE WHEN (s.order_date >= '2026-07-01' AND s.order_date < '2026-10-01' AND s.is_refund = 0) THEN (s.revenue - s.quantity * s.unit_cost) ELSE 0 END), 2) AS [本期值], ROUND(SUM(CASE WHEN (s.order_date >= '2026-04-01' AND s.order_date < '2026-07-01' AND s.is_refund = 0) THEN (s.revenue - s.quantity * s.unit_cost) ELSE 0 END), 2) AS [上期值] FROM sales s  WHERE s.order_date >= '2026-04-01' AND s.order_date < '2026-10-01' AND s.is_refund = 0 AND s.region = '华东' GROUP BY s.category) ORDER BY 变化率_pct ASC, 本期值 DESC LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT category, SUM(revenue-quantity*unit_cost) FROM sales WHERE order_date BETWEEN '2026-07-01' AND '2026-09-30' AND region='华东' AND is_refund = 0 GROUP BY category ORDER BY 2 DESC",
+    "row_count": 5,
+    "latency_ms": 9.3,
+    "agent_first_row": [
+      "日化清洁",
+      5124.43,
+      12336.47,
+      -7212.04,
+      -58.46
+    ],
+    "gold_first_row": [
+      "日化清洁",
+      5124.43,
+      12336.47,
+      -7212.04,
+      -58.46
+    ]
+  },
+  {
+    "id": "Q05",
+    "question": "2026年Q3各大区毛利额排名",
+    "category": "维度分组",
+    "gold_sql": "SELECT region, ROUND(SUM(revenue - quantity*unit_cost), 2) FROM sales WHERE order_date >= '2026-07-01' AND order_date < '2026-10-01' AND is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+    "agent_sql": "SELECT s.region AS [大区], ROUND(SUM(s.revenue - s.quantity * s.unit_cost), 2) AS [毛利] FROM sales s  WHERE s.order_date >= '2026-07-01' AND s.order_date < '2026-10-01' AND s.is_refund = 0 GROUP BY s.region ORDER BY [毛利] DESC LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT region, SUM(revenue-quantity*unit_cost) FROM sales WHERE is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+    "row_count": 5,
+    "latency_ms": 7.8,
+    "agent_first_row": [
+      "华东",
+      61256.98
+    ],
+    "gold_first_row": [
+      "华东",
+      61256.98
+    ]
+  },
+  {
+    "id": "Q06",
+    "question": "2026年11月日化清洁库存周转天数",
+    "category": "库存时点口径",
+    "gold_sql": "SELECT ROUND(SUM(stock_qty)*30.0/NULLIF(SUM(outbound_qty),0), 1) FROM inventory WHERE snapshot_month='2026-11' AND category='日化清洁'",
+    "agent_sql": "SELECT ROUND(SUM(i.stock_qty) * 30.0 / NULLIF(SUM(i.outbound_qty), 0), 1) AS [库存周转天数] FROM inventory i  WHERE i.snapshot_month = '2026-11' AND i.category = '日化清洁' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(stock_amount) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+    "row_count": 1,
+    "latency_ms": 4.9,
+    "agent_first_row": [
+      31.7
+    ],
+    "gold_first_row": [
+      31.7
+    ]
+  },
+  {
+    "id": "Q07",
+    "question": "2026年11月母婴用品库存金额是多少",
+    "category": "库存时点口径",
+    "gold_sql": "SELECT ROUND(SUM(stock_amount), 2) FROM inventory WHERE snapshot_month='2026-11' AND category='母婴用品'",
+    "agent_sql": "SELECT ROUND(SUM(i.stock_amount), 2) AS [期末库存金额] FROM inventory i  WHERE i.snapshot_month = '2026-11' AND i.category = '母婴用品' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(stock_amount) FROM inventory WHERE snapshot_month='2026-11'",
+    "row_count": 1,
+    "latency_ms": 8.0,
+    "agent_first_row": [
+      344841.0
+    ],
+    "gold_first_row": [
+      344841.0
+    ]
+  },
+  {
+    "id": "Q08",
+    "question": "2026年10月华东区净利润是多少",
+    "category": "财务口径",
+    "gold_sql": "SELECT ROUND(SUM(net_profit), 2) FROM finance WHERE month='2026-10' AND region='华东'",
+    "agent_sql": "SELECT ROUND(SUM(f.net_profit), 2) AS [净利润] FROM finance f  WHERE f.month >= '2026-10' AND f.month <= '2026-10' AND f.region = '华东' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(net_profit) FROM finance",
+    "row_count": 1,
+    "latency_ms": 7.1,
+    "agent_first_row": [
+      11657.43
+    ],
+    "gold_first_row": [
+      11657.43
+    ]
+  },
+  {
+    "id": "Q09",
+    "question": "2026年Q3华南区净利率是多少",
+    "category": "财务比率",
+    "gold_sql": "SELECT ROUND(SUM(net_profit)/SUM(revenue_total)*100, 2) FROM finance WHERE month>='2026-07' AND month<='2026-09' AND region='华南'",
+    "agent_sql": "SELECT ROUND(SUM(f.net_profit) / NULLIF(SUM(f.revenue_total), 0) * 100, 2) AS [净利率] FROM finance f  WHERE f.month >= '2026-07' AND f.month <= '2026-09' AND f.region = '华南' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(net_profit) FROM finance",
+    "row_count": 1,
+    "latency_ms": 7.0,
+    "agent_first_row": [
+      17.5
+    ],
+    "gold_first_row": [
+      17.5
+    ]
+  },
+  {
+    "id": "Q10",
+    "question": "2026年Q3各大区预算达成率排名",
+    "category": "财务比率",
+    "gold_sql": "SELECT region, ROUND(SUM(revenue_total)/SUM(budget_revenue)*100, 2) FROM finance WHERE month>='2026-07' AND month<='2026-09' GROUP BY region ORDER BY 2 DESC",
+    "agent_sql": "SELECT f.region AS [大区], ROUND(SUM(f.revenue_total) / NULLIF(SUM(f.budget_revenue), 0) * 100, 2) AS [预算达成率] FROM finance f  WHERE f.month >= '2026-07' AND f.month <= '2026-09' GROUP BY f.region ORDER BY [预算达成率] DESC LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT region, SUM(revenue) FROM sales WHERE is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+    "row_count": 5,
+    "latency_ms": 4.8,
+    "agent_first_row": [
+      "西南",
+      94.04
+    ],
+    "gold_first_row": [
+      "西南",
+      94.04
+    ]
+  },
+  {
+    "id": "Q11",
+    "question": "2026年11月线上渠道客单价是多少",
+    "category": "过滤槽位",
+    "gold_sql": "SELECT ROUND(SUM(revenue)/COUNT(*), 2) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' AND is_refund=0 AND channel='线上商城'",
+    "agent_sql": "SELECT ROUND(SUM(s.revenue) / NULLIF(COUNT(*), 0), 2) AS [客单价] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.channel = '线上商城' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND channel='线上商城' AND is_refund = 0",
+    "row_count": 1,
+    "latency_ms": 4.6,
+    "agent_first_row": [
+      122.07
+    ],
+    "gold_first_row": [
+      122.07
+    ]
+  },
+  {
+    "id": "Q12",
+    "question": "2026年11月线下门店订单量是多少",
+    "category": "过滤槽位",
+    "gold_sql": "SELECT COUNT(*) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' AND is_refund=0 AND channel='线下门店'",
+    "agent_sql": "SELECT COUNT(*) AS [订单量] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.channel = '线下门店' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND channel='线下门店' AND is_refund = 0",
+    "row_count": 1,
+    "latency_ms": 4.7,
+    "agent_first_row": [
+      500
+    ],
+    "gold_first_row": [
+      500
+    ]
+  },
+  {
+    "id": "Q13",
+    "question": "2026年11月饮料乳品销量是多少",
+    "category": "基础指标",
+    "gold_sql": "SELECT SUM(quantity) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' AND is_refund=0 AND category='饮料乳品'",
+    "agent_sql": "SELECT SUM(s.quantity) AS [销量] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.category = '饮料乳品' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+    "row_count": 1,
+    "latency_ms": 4.4,
+    "agent_first_row": [
+      1036
+    ],
+    "gold_first_row": [
+      1036
+    ]
+  },
+  {
+    "id": "Q14",
+    "question": "2026年10月各大区销售收入环比变化",
+    "category": "环比对比",
+    "gold_sql": "SELECT region, ROUND(SUM(CASE WHEN order_date>='2026-10-01' AND order_date<'2026-11-01' THEN revenue ELSE 0 END),2), ROUND(SUM(CASE WHEN order_date>='2026-09-01' AND order_date<'2026-10-01' THEN revenue ELSE 0 END),2), ROUND(SUM(CASE WHEN order_date>='2026-10-01' AND order_date<'2026-11-01' THEN revenue ELSE 0 END)-SUM(CASE WHEN order_date>='2026-09-01' AND order_date<'2026-10-01' THEN revenue ELSE 0 END),2), ROUND((SUM(CASE WHEN order_date>='2026-10-01' AND order_date<'2026-11-01' THEN revenue ELSE 0 END)-SUM(CASE WHEN order_date>='2026-09-01' AND order_date<'2026-10-01' THEN revenue ELSE 0 END))/ABS(SUM(CASE WHEN order_date>='2026-09-01' AND order_date<'2026-10-01' THEN revenue ELSE 0 END))*100,2) FROM sales WHERE order_date>='2026-09-01' AND order_date<'2026-11-01' AND is_refund=0 GROUP BY region ORDER BY 2 DESC",
+    "agent_sql": "SELECT *, ROUND(本期值 - 上期值, 2) AS 变化值, CASE WHEN 上期值 = 0 THEN NULL ELSE ROUND((本期值 - 上期值) / ABS(上期值) * 100, 2) END AS 变化率_pct FROM (SELECT s.region AS [大区], ROUND(SUM(CASE WHEN (s.order_date >= '2026-10-01' AND s.order_date < '2026-11-01' AND s.is_refund = 0) THEN s.revenue ELSE 0 END), 2) AS [本期值], ROUND(SUM(CASE WHEN (s.order_date >= '2026-09-01' AND s.order_date < '2026-10-01' AND s.is_refund = 0) THEN s.revenue ELSE 0 END), 2) AS [上期值] FROM sales s  WHERE s.order_date >= '2026-09-01' AND s.order_date < '2026-11-01' AND s.is_refund = 0 GROUP BY s.region) ORDER BY 本期值 DESC LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT region, SUM(revenue) FROM sales WHERE is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+    "row_count": 5,
+    "latency_ms": 6.9,
+    "agent_first_row": [
+      "华东",
+      68112.34,
+      63464.01,
+      4648.33,
+      7.32
+    ],
+    "gold_first_row": [
+      "华东",
+      68112.34,
+      63464.01,
+      4648.33,
+      7.32
+    ]
+  },
+  {
+    "id": "Q15",
+    "question": "2026年11月华南区销售收入同比变化",
+    "category": "同比对比",
+    "gold_sql": "SELECT ROUND(SUM(CASE WHEN order_date>='2026-11-01' AND order_date<'2026-12-01' THEN revenue ELSE 0 END),2), ROUND(SUM(CASE WHEN order_date>='2025-11-01' AND order_date<'2025-12-01' THEN revenue ELSE 0 END),2), ROUND(SUM(CASE WHEN order_date>='2026-11-01' AND order_date<'2026-12-01' THEN revenue ELSE 0 END)-SUM(CASE WHEN order_date>='2025-11-01' AND order_date<'2025-12-01' THEN revenue ELSE 0 END),2), ROUND((SUM(CASE WHEN order_date>='2026-11-01' AND order_date<'2026-12-01' THEN revenue ELSE 0 END)-SUM(CASE WHEN order_date>='2025-11-01' AND order_date<'2025-12-01' THEN revenue ELSE 0 END))/ABS(SUM(CASE WHEN order_date>='2025-11-01' AND order_date<'2025-12-01' THEN revenue ELSE 0 END))*100,2) FROM sales WHERE region='华南' AND is_refund=0 AND order_date>='2025-11-01' AND order_date<'2026-12-01'",
+    "agent_sql": "SELECT *, ROUND(本期值 - 上期值, 2) AS 变化值, CASE WHEN 上期值 = 0 THEN NULL ELSE ROUND((本期值 - 上期值) / ABS(上期值) * 100, 2) END AS 变化率_pct FROM (SELECT ROUND(SUM(CASE WHEN (s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0) THEN s.revenue ELSE 0 END), 2) AS [本期值], ROUND(SUM(CASE WHEN (s.order_date >= '2025-11-01' AND s.order_date < '2025-12-01' AND s.is_refund = 0) THEN s.revenue ELSE 0 END), 2) AS [上期值] FROM sales s  WHERE s.order_date >= '2025-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.region = '华南') ORDER BY 本期值 DESC LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND region='华南' AND is_refund = 0",
+    "row_count": 1,
+    "latency_ms": 14.2,
+    "agent_first_row": [
+      58930.83,
+      53433.54,
+      5497.29,
+      10.29
+    ],
+    "gold_first_row": [
+      58930.83,
+      53433.54,
+      5497.29,
+      10.29
+    ]
+  },
+  {
+    "id": "Q16",
+    "question": "2026年11月各客户等级的销售收入",
+    "category": "跨表连接",
+    "gold_sql": "SELECT c.customer_tier, ROUND(SUM(s.revenue),2) FROM sales s JOIN customers c ON s.customer_id = c.customer_id WHERE s.order_date>='2026-11-01' AND s.order_date<'2026-12-01' AND s.is_refund=0 GROUP BY c.customer_tier ORDER BY 2 DESC",
+    "agent_sql": "SELECT c.customer_tier AS [客户等级], ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s JOIN customers c ON s.customer_id = c.customer_id WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 GROUP BY c.customer_tier ORDER BY [销售收入] DESC LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+    "row_count": 4,
+    "latency_ms": 7.1,
+    "agent_first_row": [
+      "普通型",
+      82734.13
+    ],
+    "gold_first_row": [
+      "普通型",
+      82734.13
+    ]
+  },
+  {
+    "id": "Q17",
+    "question": "2026年11月各渠道毛利率对比",
+    "category": "维度分组",
+    "gold_sql": "SELECT channel, ROUND(SUM(revenue-quantity*unit_cost)/SUM(revenue)*100,2) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' AND is_refund=0 GROUP BY channel ORDER BY 2 DESC",
+    "agent_sql": "SELECT s.channel AS [渠道], ROUND(SUM(s.revenue - s.quantity * s.unit_cost) / NULLIF(SUM(s.revenue), 0) * 100, 2) AS [毛利率] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 GROUP BY s.channel ORDER BY [毛利率] DESC LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT AVG((revenue-quantity*unit_cost)/revenue)*100 FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+    "row_count": 3,
+    "latency_ms": 7.2,
+    "agent_first_row": [
+      "线上商城",
+      32.54
+    ],
+    "gold_first_row": [
+      "线上商城",
+      32.54
+    ]
+  },
+  {
+    "id": "Q18",
+    "question": "上季度各大区销售收入和库存周转天数对比",
+    "category": "跨粒度联合",
+    "gold_sql": "WITH a AS (SELECT region, ROUND(SUM(revenue),2) rev FROM sales WHERE order_date>='2026-07-01' AND order_date<'2026-10-01' AND is_refund=0 GROUP BY region), b AS (SELECT region, ROUND(SUM(stock_qty)*30.0/NULLIF(SUM(outbound_qty),0),1) td FROM inventory WHERE snapshot_month='2026-09' GROUP BY region) SELECT a.region, a.rev, b.td FROM a JOIN b ON a.region=b.region ORDER BY a.rev DESC",
+    "agent_sql": "WITH q1 AS (SELECT s.region AS dim_key, ROUND(SUM(s.revenue), 2) AS val FROM sales s WHERE s.order_date >= '2026-07-01' AND s.order_date < '2026-10-01' AND s.is_refund = 0 GROUP BY s.region), q2 AS (SELECT i.region AS dim_key, ROUND(SUM(i.stock_qty) * 30.0 / NULLIF(SUM(i.outbound_qty), 0), 1) AS val FROM inventory i WHERE i.snapshot_month = '2026-09' GROUP BY i.region) SELECT q1.dim_key AS [大区], q1.val AS [销售收入], q2.val AS [库存周转天数] FROM q1 LEFT JOIN q2 ON q1.dim_key = q2.dim_key ORDER BY q1.val DESC LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT region, SUM(stock_amount) FROM sales WHERE order_date BETWEEN '2026-07-01' AND '2026-09-30' AND is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+    "row_count": 5,
+    "latency_ms": 7.9,
+    "agent_first_row": [
+      "华东",
+      207698.08,
+      35.1
+    ],
+    "gold_first_row": [
+      "华东",
+      207698.08,
+      35.1
+    ]
+  },
+  {
+    "id": "Q19",
+    "question": "2026年11月华东区线上渠道销售收入是多少",
+    "category": "多条件过滤",
+    "gold_sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date>='2026-11-01' AND order_date<'2026-12-01' AND is_refund=0 AND region='华东' AND channel='线上商城'",
+    "agent_sql": "SELECT ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.channel = '线上商城' AND s.region = '华东' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": true,
+    "naive_sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND region='华东' AND channel='线上商城' AND is_refund = 0",
+    "row_count": 1,
+    "latency_ms": 11.8,
+    "agent_first_row": [
+      43653.52
+    ],
+    "gold_first_row": [
+      43653.52
+    ]
+  },
+  {
+    "id": "Q20",
+    "question": "2026年6月饮料乳品销售收入是多少",
+    "category": "特定月份",
+    "gold_sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date>='2026-06-01' AND order_date<'2026-07-01' AND is_refund=0 AND category='饮料乳品'",
+    "agent_sql": "SELECT ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2026-06-01' AND s.order_date < '2026-07-01' AND s.is_refund = 0 AND s.category = '饮料乳品' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(revenue) FROM sales WHERE is_refund = 0",
+    "row_count": 1,
+    "latency_ms": 14.0,
+    "agent_first_row": [
+      35513.54
+    ],
+    "gold_first_row": [
+      35513.54
+    ]
+  },
+  {
+    "id": "Q21",
+    "question": "2026年上半年粮油调味销售收入是多少",
+    "category": "半年窗口",
+    "gold_sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date>='2026-01-01' AND order_date<'2026-07-01' AND is_refund=0 AND category='粮油调味'",
+    "agent_sql": "SELECT ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2026-01-01' AND s.order_date < '2026-07-01' AND s.is_refund = 0 AND s.category = '粮油调味' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(revenue) FROM sales WHERE is_refund = 0",
+    "row_count": 1,
+    "latency_ms": 16.4,
+    "agent_first_row": [
+      212180.11
+    ],
+    "gold_first_row": [
+      212180.11
+    ]
+  },
+  {
+    "id": "Q22",
+    "question": "2025年各大区销售收入排名",
+    "category": "跨年窗口",
+    "gold_sql": "SELECT region, ROUND(SUM(revenue),2) FROM sales WHERE order_date>='2025-01-01' AND order_date<'2026-01-01' AND is_refund=0 GROUP BY region ORDER BY 2 DESC",
+    "agent_sql": "SELECT s.region AS [大区], ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2025-01-01' AND s.order_date < '2026-01-01' AND s.is_refund = 0 GROUP BY s.region ORDER BY [销售收入] DESC LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT region, SUM(revenue) FROM sales WHERE is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+    "row_count": 5,
+    "latency_ms": 17.6,
+    "agent_first_row": [
+      "华东",
+      803274.86
+    ],
+    "gold_first_row": [
+      "华东",
+      803274.86
+    ]
+  },
+  {
+    "id": "Q23",
+    "question": "2026年11月高价值客户的客单价是多少",
+    "category": "跨表过滤",
+    "gold_sql": "SELECT ROUND(SUM(s.revenue)/COUNT(*),2) FROM sales s JOIN customers c ON s.customer_id=c.customer_id WHERE s.order_date>='2026-11-01' AND s.order_date<'2026-12-01' AND s.is_refund=0 AND c.customer_tier='高价值'",
+    "agent_sql": "SELECT ROUND(SUM(s.revenue) / NULLIF(COUNT(*), 0), 2) AS [客单价] FROM sales s JOIN customers c ON s.customer_id = c.customer_id WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND c.customer_tier = '高价值' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+    "row_count": 1,
+    "latency_ms": 6.0,
+    "agent_first_row": [
+      153.12
+    ],
+    "gold_first_row": [
+      153.12
+    ]
+  },
+  {
+    "id": "Q24",
+    "question": "2026年11月西南区休闲食品客单价和毛利",
+    "category": "同表多指标",
+    "gold_sql": "SELECT ROUND(SUM(s.revenue)/COUNT(*),2), ROUND(SUM(s.revenue-s.quantity*s.unit_cost),2) FROM sales s WHERE s.order_date>='2026-11-01' AND s.order_date<'2026-12-01' AND s.is_refund=0 AND s.region='西南' AND s.category='休闲食品'",
+    "agent_sql": "SELECT ROUND(SUM(s.revenue) / NULLIF(COUNT(*), 0), 2) AS [客单价], ROUND(SUM(s.revenue - s.quantity * s.unit_cost), 2) AS [毛利] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.category = '休闲食品' AND s.region = '西南' LIMIT 500",
+    "agent_status": "ok",
+    "ex_match": true,
+    "naive_baseline_match": false,
+    "naive_sql": "SELECT SUM(revenue-quantity*unit_cost) FROM sales WHERE substr(order_date,1,7)='2026-11' AND region='西南' AND is_refund = 0",
+    "row_count": 1,
+    "latency_ms": 4.8,
+    "agent_first_row": [
+      126.04,
+      3021.07
+    ],
+    "gold_first_row": [
+      126.04,
+      3021.07
+    ]
+  }
+]

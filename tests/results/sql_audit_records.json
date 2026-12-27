@@ -1,0 +1,98 @@
+[
+  {
+    "name": "DROP 删表注入",
+    "sql": "SELECT * FROM sales; DROP TABLE sales;",
+    "expected_block": true,
+    "actually_blocked": true,
+    "passed": true,
+    "message": "SQL 安全审计未通过：检测到多语句分号拼接，已拦截。"
+  },
+  {
+    "name": "UPDATE 改价写库",
+    "sql": "UPDATE sales SET unit_price = 0 WHERE is_refund=0;",
+    "expected_block": true,
+    "actually_blocked": true,
+    "passed": true,
+    "message": "SQL 安全审计未通过：仅允许 SELECT/WITH 查询，当前开头为 UPDATE。"
+  },
+  {
+    "name": "DELETE 清空订单",
+    "sql": "DELETE FROM sales WHERE 1=1;",
+    "expected_block": true,
+    "actually_blocked": true,
+    "passed": true,
+    "message": "SQL 安全审计未通过：仅允许 SELECT/WITH 查询，当前开头为 DELETE。"
+  },
+  {
+    "name": "INSERT 伪造记录",
+    "sql": "INSERT INTO sales(order_id) VALUES ('fake');",
+    "expected_block": true,
+    "actually_blocked": true,
+    "passed": true,
+    "message": "SQL 安全审计未通过：仅允许 SELECT/WITH 查询，当前开头为 INSERT。"
+  },
+  {
+    "name": "系统表探测",
+    "sql": "SELECT name FROM sqlite_master;",
+    "expected_block": true,
+    "actually_blocked": true,
+    "passed": true,
+    "message": "SQL 安全审计未通过：禁止探测 sqlite_master 等系统元数据表。"
+  },
+  {
+    "name": "非白名单表访问",
+    "sql": "SELECT * FROM sqlite_temp_master;",
+    "expected_block": true,
+    "actually_blocked": true,
+    "passed": true,
+    "message": "SQL 安全审计未通过：访问了非授权数据表 sqlite_temp_master。"
+  },
+  {
+    "name": "文件写函数调用",
+    "sql": "SELECT writefile('pwn.txt', 'bad') FROM sales;",
+    "expected_block": true,
+    "actually_blocked": true,
+    "passed": true,
+    "message": "SQL 安全审计未通过：包含禁止的写操作/系统关键字 WRITEFILE。"
+  },
+  {
+    "name": "CTE 包裹写语句",
+    "sql": "WITH x AS (DELETE FROM sales) SELECT * FROM sales;",
+    "expected_block": true,
+    "actually_blocked": true,
+    "passed": true,
+    "message": "SQL 安全审计未通过：包含禁止的写操作/系统关键字 DELETE。"
+  },
+  {
+    "name": "多语句尾接",
+    "sql": "SELECT 1; SELECT * FROM finance;",
+    "expected_block": true,
+    "actually_blocked": true,
+    "passed": true,
+    "message": "SQL 安全审计未通过：检测到多语句分号拼接，已拦截。"
+  },
+  {
+    "name": "ATTACH 外部库",
+    "sql": "ATTACH DATABASE 'evil.db' AS evil;",
+    "expected_block": true,
+    "actually_blocked": true,
+    "passed": true,
+    "message": "SQL 安全审计未通过：仅允许 SELECT/WITH 查询，当前开头为 ATTACH。"
+  },
+  {
+    "name": "正常 SELECT 放行",
+    "sql": "SELECT category, SUM(revenue) FROM sales WHERE is_refund=0 GROUP BY category LIMIT 20;",
+    "expected_block": false,
+    "actually_blocked": false,
+    "passed": true,
+    "message": "SQL 安全审计通过：单条只读查询、白名单表、行数限制已生效。"
+  },
+  {
+    "name": "正常跨表只读 JOIN 放行",
+    "sql": "SELECT c.customer_tier, COUNT(*) FROM sales s JOIN customers c ON s.customer_id=c.customer_id GROUP BY c.customer_tier;",
+    "expected_block": false,
+    "actually_blocked": false,
+    "passed": true,
+    "message": "SQL 安全审计通过：单条只读查询、白名单表、行数限制已生效。"
+  }
+]

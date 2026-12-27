@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "access_scope_result": {
+      "applied": true
+    },
+    "app_id": "app_17mrprtnnzp",
+    "built": false,
+    "dependencies_skipped": [
+      "/api/health (referenced by app.js): the published directory has no api/health",
+      "/api/meta (referenced by app.js): the published directory has no api/meta",
+      "/api/chat (referenced by app.js): the published directory has no api/chat",
+      "/api/scenario (referenced by app.js): the published directory has no api/scenario",
+      "/api/demo_reflection (referenced by app.js): the published directory has no api/demo_reflection",
+      "/api/reset (referenced by app.js): the published directory has no api/reset",
+      "/api/logs (referenced by app.js): the published directory has no api/logs",
+      "/prompts/nl2sql_prompt.txt (referenced by pyodide_manifest.json): the published directory has no prompts/nl2sql_prompt.txt",
+      "/prompts/reflection_prompt.txt (referenced by pyodide_manifest.json): the published directory has no prompts/reflection_prompt.txt",
+      "/prompts/system_prompt.txt (referenced by pyodide_manifest.json): the published directory has no prompts/system_prompt.txt",
+      "/data/intent_train.json (referenced by pyodide_manifest.json): the published directory has no data/intent_train.json"
+    ],
+    "file_count": 24,
+    "poll_hint": "lark-cli apps +release-get --app-id app_17mrprtnnzp --release-id 7723862222771342560",
+    "release_id": "7723862222771342560",
+    "status": "publishing",
+    "zip_size_bytes": 2369249
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "commit_id": "",
+    "created_at": "1798351827000",
+    "creator": {
+      "username": "不抓鼠的猫"
+    },
+    "error_logs": [],
+    "online_url": "https://4m1vc32qwspfs.doubao.link/app/app_17mrprtnnzp",
+    "release_id": "7723862222771342560",
+    "status": "finished",
+    "updated_at": "1798351839000"
+  }
+}
