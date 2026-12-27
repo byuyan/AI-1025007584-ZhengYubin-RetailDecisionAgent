@@ -69,7 +69,7 @@ def build_chapters_8_11(rb, pack):
             ["演示场景数量与类型", "≥8 个问数场景，含 ≥1 个必须澄清与 ≥1 个拒答场景", "演示视频与测试覆盖 10 类场景，含“利润”主动澄清、时间缺失澄清及删表/改价/隐私三类拒答"],
             ["五项核心功能", "问数澄清、口径解释、自我校验、图表洞察、决策建议与情景模拟", "五项全部实现并在第 8 章逐张截图展示，另附反思修正、审计日志与分群预测扩展"],
             ["实验闭环与测试用例", "≥3 项量化指标、≥10 条正常/边界/对抗用例、结果图表与失败改进分析", "7+ 项量化指标；16 条用例（7/5/4）；保留首轮 11/16 → 改进后 16/16 的真实改进档案与根因表"],
-            ["工程与部署交付", "Python 自主编码、可运行、Git 管理、提示词文件与测试记录", "13 个 Python 核心模块 + 3 个提示词模板；本地 HTTP 服务与公网 WASM 在线版双通道；演示视频 MP4"],
+            ["工程与部署交付", "Python 自主编码、可运行、Git 管理、提示词文件与测试记录", f"{__import__('pathlib').Path(__file__).resolve().parent.parent.joinpath('src/retail_agent').glob('*.py').__length_hint__() if False else len(list(__import__('pathlib').Path(__file__).resolve().parent.parent.joinpath('src/retail_agent').glob('*.py')))} 个 Python 核心模块 + 3 个提示词模板；本地 HTTP 服务与公网 WASM 在线版双通道；演示视频 MP4"],
         ],
         widths_cm=[3.2, 5.4, 7.4],
         font_pt=9.3,

@@ -27,8 +27,10 @@ from .sql_builder import build_sql, COLUMN_FIX_MAP
 from .memory import ConversationMemory
 from . import tools
 from .llm_client import chat_completion, is_llm_available
+from .fallback import enrich_response
 
 DISCLAIMER = "AI 生成，仅供参考（关键经营决策须人工复核）"
+LEVEL_LABEL_P2 = "P2 反思自愈"
 
 
 class RetailAgent:
@@ -99,7 +101,7 @@ class RetailAgent:
         resp = self._base_resp(status="ok" if tr.get("ok") else "boundary", answer=(tr.get("summary") or tr.get("error", "")), trace=trace, t0=t0, mode="local")
         resp.update(self._sim_view(tr, is_replen))
         resp["table_title"] = title + " — 敏感性明细表"
-        return resp
+        return enrich_response(resp)
 
     def reset_session(self, session_id: str) -> None:
         self._memory(session_id).clear()
@@ -120,6 +122,10 @@ class RetailAgent:
 
     # ---------------- 主对话入口 ----------------
     def chat(self, message: str, session_id: str = "default", mode: str = "local") -> dict:
+        """公开对话入口：内部执行完成后统一封装四级兜底等级、结果置信度与证据链。"""
+        return enrich_response(self._chat_inner(message, session_id=session_id, mode=mode))
+
+    def _chat_inner(self, message: str, session_id: str = "default", mode: str = "local") -> dict:
         t0 = time.time()
         memory = self._memory(session_id)
         trace: list[dict] = []
@@ -336,7 +342,7 @@ class RetailAgent:
                 if not fixed:
                     break
                 qres = tools.tool_query_database(spec_dict, conn=conn, override_sql=fixed)
-            return {"ok": qres["ok"], "final_sql": qres.get("clean_sql") or qres.get("sql"), "rows": qres.get("rows", []), "trace": trace, "reflections": reflections}
+            return {"ok": qres["ok"], "fallback_level": "P2" if qres["ok"] else "P3", "fallback_label": LEVEL_LABEL_P2 if qres["ok"] else "P3 人工兜底", "final_sql": qres.get("clean_sql") or qres.get("sql"), "rows": qres.get("rows", []), "trace": trace, "reflections": reflections}
         finally:
             conn.close()
 

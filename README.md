@@ -129,3 +129,8 @@ python tests/run_evaluation.py
 ## 七、AI 工具使用声明
 
 本项目在开发过程中使用了国产大模型与 AI 编程助手（豆包/Doubao 等）作为辅助工具，主要用于：需求分析讨论、Python 代码框架生成与调试辅助、测试用例构思、文档结构梳理与排版辅助。所有核心算法（BFS 连接路径、跨粒度 CTE 预聚合、口径模板与反思修正规则、纯 NumPy 机器学习模型等）均经过作者在本地逐模块运行验证与针对性修正；样例数据由固定随机种子程序生成；全部实验指标、测试记录与运行截图均由代码在本机与公网环境真实运行产生，未编造实验结果或参考文献。详细人机分工与核验记录见报告附录“AI 工具使用说明”。
+
+### 迭代 2 新增：四级异常兜底与交互时序显式化
+- 新增 `src/retail_agent/fallback.py`：将 P0 安全阻断 / P1 主动澄清 / P2 反思自愈 / P3 人工兜底四级策略独立封装，`chat` 与 `run_scenario` 返回统一注入 `fallback_level`、`confidence`（透明可复算的结果置信度）与 `evidence`（口径、RAG、SQL 审计、自检证据链）字段。
+- 修复 `tools.py` 在非标准入参异常路径下的 `meta` 未赋值二次报错隐患。
+- 新增四级兜底决策流程图（`docs/figures/fig3_fallback_decision.png`）、UML 交互时序图（`fig3_sequence.png`）与 8 项分级测试记录（`fallback_level_tests.json`，实测 8/8 通过）。

@@ -300,8 +300,10 @@ def build_chapters_1_4(rb):
     rb.figure("docs/figures/fig3_1_architecture.png", "RetailDecisionAgent 总体系统架构与六环节闭环图", max_h_cm=14.8)
 
     rb.h2("3.2 模块输入输出（IO）与接口契约")
+    from pathlib import Path as _P
+    _mod_cnt = len(list((_P(__file__).resolve().parent.parent / "src" / "retail_agent").glob("*.py")))
     rb.body(
-        "为了降低模块耦合度，核心代码拆分为 14 个 Python 模块，模块之间通过明确的数据结构传递信息，而不是相互读取全局变量。核心入口 `RetailAgent.chat(message, session_id, mode)` 返回一个标准化字典对象，"
+        f"为了降低模块耦合度，核心代码拆分为 {_mod_cnt} 个 Python 模块，模块之间通过明确的数据结构传递信息，而不是相互读取全局变量。核心入口 `RetailAgent.chat(message, session_id, mode)` 返回一个标准化字典对象，"
         "前端只根据字典字段渲染界面，不反向修改后端状态。各主要模块的输入输出契约见表" + f"{rb.peek_tbl()}。"
     )
     rb.table(
@@ -314,6 +316,7 @@ def build_chapters_1_4(rb):
             ["sql_builder.py", "BFS 连接寻路、跨表 CTE 与 SQL 生成", "QuerySpec 字典、SQL 方言参数", "（SQL 字符串，元信息 dict）元组"],
             ["ml_models.py", "意图分类、聚类、预测与异常检测", "文本、特征矩阵或时间序列列表", "类别与概率、簇标签与轮廓系数、预测区间、异常点列表"],
             ["tools.py", "业务工具封装与统一调度", "工具名称、参数字典", "结构化工具结果（数值、表格行、图表数据、洞察文本）"],
+            ["fallback.py", "四级异常兜底分级与证据链封装", "各分支产生的标准响应字典", "注入 fallback_level、confidence、evidence 的统一响应"],
             ["agent.py", "六环节主控编排与反思重试", "用户问题、会话 ID、运行模式", "含 answer、sql、caliber、rows、chart、suggestions、trace 的响应字典"],
             ["server.py", "本地 HTTP API 与静态页面服务", "POST JSON（chat/scenario/reset）或 GET 请求", "JSON 响应（含 CORS 友好头）或静态 HTML/CSS/JS 文件"],
             ["value_model.py", "人工取数耗时与业务价值测算", "负荷情景参数、月营收中位数", "月度节约工时、节约率与年化工时成本字典"],
@@ -368,6 +371,57 @@ def build_chapters_1_4(rb):
     rb.body(
         "上述隐私与数据保护设计以《中华人民共和国个人信息保护法》确立的最小必要原则和目的限定原则为依据{{cite:pipl}}，并参照 GB/T 35273—2020《信息安全技术 个人信息安全规范》中关于去标识化与权限最小化的要求落地{{cite:gb35273}}。"
         "系统所有关键交互均写入内存审计列表并支持接口查询，记录时间戳、用户问题、命中的安全规则类别以及最终执行的 SQL 摘要，做到事前拦截、事中只读、事后可追溯。"
+    )
+
+    # ---------------- 3.6 四级异常兜底决策与标准交互时序 ----------------
+    rb.h2("3.6 四级异常兜底决策体系与标准交互时序")
+    import json as _json
+    from pathlib import Path as _Path
+    _fb_path = _Path(__file__).resolve().parent.parent / "docs" / "reports" / "fallback_level_tests.json"
+    _fb = _json.loads(_fb_path.read_text(encoding="utf-8"))
+    rb.body(
+        "智能体系统在企业真实场景中落地，不能只设计“问得对时怎么答”，更要设计“问不清、问不了、算不出、修不好时怎么办”。如果异常处理散落在主流程的各个 if 分支里各自为政，就容易出现同一条错误输入在不同会话状态下走不同分支、或者反复重试绕过安全拦截的问题。"
+        "为此，本系统在迭代 2 中把全部异常处置逻辑归纳成 **P0—P3 四级兜底决策体系**，并抽象为独立模块 `fallback.py`，在公开入口 `RetailAgent.chat()` 外层统一拦截返回结果并注入 `fallback_level`、`confidence` 与 `evidence` 三个标准字段。"
+        "这样既保留了原有响应字典的所有键名（保证 API 兼容），又使每一次回答都能向后端日志和前端界面自证“当前处于哪一级兜底、置信度如何算出、依据了哪些证据”。四级策略的定义与优先级见表" + f"{rb.peek_tbl()}。"
+    )
+    rb.table(
+        "四级异常兜底策略矩阵（按裁决优先级从高到低排列）",
+        ["等级", "触发条件", "系统决策动作与预算上限", "输出标识", "设计原则"],
+        [
+            ["P0 安全阻断", "入口审查命中注入、写操作（DROP/UPDATE/DELETE 等）、隐私越权（索取手机号/姓名明细）", "立即终止并写审计日志，不进入 SQL 规划与执行；禁止反思重试绕过", "status=refuse\nfallback_level=P0", "安全红线零妥协"],
+            ["P1 主动澄清", "指标歧义（如“利润”未指明毛利或净利）、缺少时间范围、指标置信度不足（阈值 θ=0.60）", "挂起 SQL 生成，返回澄清追问与可点击候选按钮；补全后与历史槽位合并重入", "status=clarify\nfallback_level=P1", "宁可多问，不可猜错"],
+            ["P2 反思自愈", "SQL 列名幻觉拼写错误、表名不在白名单、混入写语句被静态审计拦截", "在 ≤2 轮预算内定位根因：数据字典语义映射、去多余前缀或安全只读模板重建，重过审计后执行", "ok 但 fallback_level=P2\n（带 reflections 记录）", "有限预算内自修复"],
+            ["P3 人工兜底", "超财务未结账期空集、同比/环比基期缺失、P2 预算耗尽或触及隐私字段拒修", "停止自动重试，明确说明未结账/空集原因并给出替代查询建议，绝不编造数字", "status=boundary（或失败）\nfallback_level=P3", "宁停勿错，转人工复核"],
+        ],
+        widths_cm=[2.3, 4.3, 4.8, 2.9, 1.8],
+        font_pt=9.2,
+    )
+    rb.body(
+        "四级兜底体系的决策流程如图" + f"{rb.peek_fig()}" + "所示。正常无异常查询的输出标记为 `fallback_level=NONE`（常规执行），自愈成功的查询保留 `fallback_level=P2` 标记以提醒用户该结果经历过自动修正；一旦反思过程中涉及越权字段（如试图把 `product_name` 错映射替换时绝不触碰 `phone`）或超过重试上限，系统立即由 P2 降级为 P3 转人工，而不是强行拼一条能跑通但含义错误的 SQL。"
+    )
+    rb.figure("fig3_fallback_decision.png", "四级异常兜底决策流程图", width_cm=15.6)
+    rb.body(
+        "为了完整展现各对象在一次交互中的消息收发次序与生命线激活区间，图" + f"{rb.peek_fig()}" + "给出了符合 UML 规范的时序图：用矩形表示参与者生命线顶端的类/组件实例、用细矩形条表示激活期、实线实心箭头表示同步调用、虚线箭头表示返回消息，并用带五边形 `alt` 标签的组合片段框划分四路互斥分支（operand）。"
+        "可以看到，P0 分支在步骤 3 入口安全审查后即可返回，SQLite 生命线在整个分支中完全未激活，从物理连接上保证了恶意输入不可能触达数据库。"
+    )
+    rb.figure("fig3_sequence.png", "RetailAgent 核心交互 UML 时序图（含 alt 四路分支片段）", width_cm=16.2)
+    rb.body(
+        f"为检验四级兜底策略不是纸面设计，我们编写了专项分级测试 `scripts/make_iter2_assets.py` 中的 `run_fallback_tests()`，覆盖四类兜底等级及正常对照共 {_fb['total']} 个代表性场景。实测通过 {_fb['passed']}/{_fb['total']}（通过率 {_fb['pass_rate_pct']:.2f}%），逐条实测结果见表{rb.peek_tbl()}（完整数据落盘于 `docs/reports/fallback_level_tests.json`）。"
+    )
+    _fb_rows = []
+    for c in _fb["cases"]:
+        conf_s = f"{c['confidence']*100:.0f}%" if c["confidence"] is not None else "不输出数值"
+        _fb_rows.append([c["case_id"], c["input"], c["expected_level"], c["actual_level"], conf_s, "通过" if c["passed"] else "未过"])
+    rb.table(
+        "四级异常兜底分级专项实测记录",
+        ["编号", "测试输入或注入场景", "预期等级", "实测等级", "结果置信度", "判定"],
+        _fb_rows,
+        widths_cm=[1.2, 7.4, 1.7, 1.7, 2.4, 1.4],
+        font_pt=9.2,
+    )
+    rb.body(
+        "在置信度计算方面，系统采用透明可复算的线性规则：正常回答的置信度 = 槽位解析置信度 + 自检通过加成（全部通过 +6%，未配置自检的口径解释类任务固定 +5%）− 反思修正惩罚（每发生一轮扣 3%），封顶 98%、保底 50%；"
+        "P3 边界状态由于未通过完整有效性自检，置信度被限制在 62% 以下；P1 澄清状态直接展示槽位解析置信度（例如“上季度华东区利润怎么样”因指标歧义置信度仅 31%），让用户一眼理解系统为什么“不敢直接回答”。"
     )
 
     # =====================================================================

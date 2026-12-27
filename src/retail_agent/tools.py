@@ -40,9 +40,10 @@ def tool_query_database(spec_dict: dict, conn=None, override_sql: str | None = N
     own_conn = conn is None
     conn = conn or get_readonly_connection()
     try:
+        m_val = spec_dict.get("metric") if isinstance(spec_dict, dict) else None
         if override_sql:
             sql = override_sql
-            meta = {"tables": ["sales"], "metric": spec_dict.get("metric"), "base_table": "sales", "notes": ["使用外部/LLM 生成的候选 SQL"]}
+            meta = {"tables": ["sales"], "metric": m_val, "base_table": "sales", "notes": ["使用外部/LLM 生成的候选 SQL"]}
         else:
             # 兼容历史字典中 yoy 字段名
             spec_obj = QuerySpec(**{k: v for k, v in spec_dict.items() if k in QuerySpec.__dataclass_fields__})
@@ -54,7 +55,7 @@ def tool_query_database(spec_dict: dict, conn=None, override_sql: str | None = N
         cols, rows = rows_to_dicts(cur)
         return {"ok": True, "stage": "executed", "sql": clean_sql, "audit_msg": audit_msg, "rows": rows, "columns": cols, "meta": meta}
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "stage": "execute", "sql": sql, "clean_sql": locals().get("clean_sql", sql), "error": str(exc), "audit_msg": locals().get("audit_msg", ""), "rows": [], "columns": [], "meta": meta}
+        return {"ok": False, "stage": "execute", "sql": locals().get("sql", str(override_sql or "")), "clean_sql": locals().get("clean_sql", locals().get("sql", "")), "error": str(exc), "audit_msg": locals().get("audit_msg", ""), "rows": [], "columns": [], "meta": locals().get("meta", {"tables": [], "metric": None})}
     finally:
         if own_conn:
             conn.close()
