@@ -151,3 +151,8 @@ python tests/run_evaluation.py
 - 新增 `scripts/perturbation_closed_loop.py`（30 条口语改写/错字噪声/对抗边界扰动集）与 `src/retail_agent/text_normalize.py`（第 16 个核心模块）。
 - 改进前代码实测通过率 14/30（46.67%），16 个失败经根因帕累托归类后定向改造：规范化层（NFKC、零宽清除、错字与口语短语映射）、安全审查双形态匹配（原文 + 紧凑去空格文本）与对抗词库扩充。
 - 改进后同题复测 30/30（100%）；同步修正 T09 短澄清回复审查顺序后，主回归 16/16、EX 24/24、SQL 审计 12/12、四级兜底测试 8/8 全部保持满分。原始数据见 `docs/reports/perturbation_before.json` 与 `perturbation_after.json`。
+
+
+### 迭代 6：伦理合规量化强化与 AI 工具使用边界声明
+- 新增 `scripts/make_iter6_ethics_assets.py`，程序化绘制 5×5 风险热力矩阵（治理前固有风险 vs 落地控制后残余风险，红高危项由 6 项降为 0 项）与数据全生命周期六阶段合规链路图，评分数据落盘 `docs/reports/ethics_risk_matrix.json`。
+- 报告新增 7.6（风险矩阵量化与治理优先级）、7.7（数据全生命周期合规链路与可核查证据）、7.8（AI 工具使用规范与学术诚信边界）三节，与附录 F 互相印证，确保“伦理合规与 AI 使用说明”硬项无缺失（规避该项计 0 并扣 5 分红字规则）。
