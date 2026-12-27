@@ -1,0 +1,156 @@
+[
+  {
+    "id": "metric_revenue",
+    "type": "metric",
+    "title": "指标口径-销售收入",
+    "text": "指标：销售收入（revenue）。公式：销售收入 = Σ 有效订单成交额（SUM(revenue)）。口径说明：订单口径，默认剔除 is_refund=1 的全额退款单；与财务权责发生制营业收入存在返点/结算口径差。适用表：sales。常用叫法：销售收入、销售额、营收、营业额、流水、成交额、收入。",
+    "key": "revenue"
+  },
+  {
+    "id": "metric_gross_profit",
+    "type": "metric",
+    "title": "指标口径-毛利",
+    "text": "指标：毛利（gross_profit）。公式：毛利 = Σ（订单成交额 − 数量 × 单位成本）。口径说明：订单口径，默认剔除全额退款单；未扣期间费用与税费，不等于财务净利润。适用表：sales。常用叫法：毛利、毛利润。",
+    "key": "gross_profit"
+  },
+  {
+    "id": "metric_gross_margin",
+    "type": "metric",
+    "title": "指标口径-毛利率",
+    "text": "指标：毛利率（gross_margin）。公式：毛利率 =（销售收入 − 销售成本）÷ 销售收入 × 100%。口径说明：先汇总分子分母再相除（加权毛利率），不是对各订单毛利率简单平均。适用表：sales。常用叫法：毛利率。",
+    "key": "gross_margin"
+  },
+  {
+    "id": "metric_sales_qty",
+    "type": "metric",
+    "title": "指标口径-销量",
+    "text": "指标：销量（sales_qty）。公式：销量 = Σ 有效订单购买件数（SUM(quantity)）。口径说明：仅统计未全额退款的有效订单件数。适用表：sales。常用叫法：销量、销售量、件数、卖了多少件、出货件数。",
+    "key": "sales_qty"
+  },
+  {
+    "id": "metric_order_count",
+    "type": "metric",
+    "title": "指标口径-订单量",
+    "text": "指标：订单量（order_count）。公式：订单量 = 有效订单行数 COUNT(*)。口径说明：剔除全额退款单后的订单记录条数。适用表：sales。常用叫法：订单量、订单数、多少单、单量、笔数。",
+    "key": "order_count"
+  },
+  {
+    "id": "metric_avg_order_value",
+    "type": "metric",
+    "title": "指标口径-客单价",
+    "text": "指标：客单价（avg_order_value）。公式：客单价 = 有效订单销售额 ÷ 有效订单量。口径说明：按订单行均值口径计算。适用表：sales。常用叫法：客单价、平均客单、单均金额。",
+    "key": "avg_order_value"
+  },
+  {
+    "id": "metric_net_profit",
+    "type": "metric",
+    "title": "指标口径-净利润",
+    "text": "指标：净利润（net_profit）。公式：净利润 = 营业收入 − 营业成本 − 运营费用 − 营销费用。口径说明：财务月度汇总口径（finance 表），已扣渠道返点与期间费用。适用表：finance。常用叫法：净利润、净利。",
+    "key": "net_profit"
+  },
+  {
+    "id": "metric_net_margin",
+    "type": "metric",
+    "title": "指标口径-净利率",
+    "text": "指标：净利率（net_margin）。公式：净利率 = 净利润合计 ÷ 财务营业收入合计 × 100%。口径说明：财务口径（finance 表）。适用表：finance。常用叫法：净利率。",
+    "key": "net_margin"
+  },
+  {
+    "id": "metric_budget_rate",
+    "type": "metric",
+    "title": "指标口径-预算达成率",
+    "text": "指标：预算达成率（budget_rate）。公式：预算达成率 = 财务确认营业收入 ÷ 预算收入目标 × 100%。口径说明：财务口径，大于 100% 表示超额完成预算。适用表：finance。常用叫法：预算达成率、达成率、预算完成。",
+    "key": "budget_rate"
+  },
+  {
+    "id": "metric_stock_amount",
+    "type": "metric",
+    "title": "指标口径-期末库存金额",
+    "text": "指标：期末库存金额（stock_amount）。公式：期末库存金额 = Σ（月末库存件数 × 平均成本）。口径说明：时点指标：时间窗未指定单一月份时取窗口内最后一个快照月，严禁跨月直接求和。适用表：inventory。常用叫法：库存金额、库存货值、库存资金。",
+    "key": "stock_amount"
+  },
+  {
+    "id": "metric_stock_qty",
+    "type": "metric",
+    "title": "指标口径-期末库存量",
+    "text": "指标：期末库存量（stock_qty）。公式：期末库存量 = Σ 月末库存件数。口径说明：时点指标：取窗口内最后一个快照月，跨月求和会重复计算库存。适用表：inventory。常用叫法：库存量、库存数量、库存件数、还有多少货、库存多少。",
+    "key": "stock_qty"
+  },
+  {
+    "id": "metric_turnover_days",
+    "type": "metric",
+    "title": "指标口径-库存周转天数",
+    "text": "指标：库存周转天数（turnover_days）。公式：库存周转天数 ≈ 期末库存件数 × 30 ÷ 当月出库件数。口径说明：月化近似口径（按每月 30 天折算），仅取单个快照月，不可跨月累加库存。适用表：inventory。常用叫法：库存周转天数、周转天数、周转慢。",
+    "key": "turnover_days"
+  },
+  {
+    "id": "table_sales",
+    "type": "schema",
+    "title": "数据表结构-sales",
+    "text": "数据表：销售订单明细表（sales），粒度：订单行（每笔订单一条记录），主键：order_id。字段：order_id(订单编号（主键）)；order_date(下单日期，格式 YYYY-MM-DD)；customer_id(客户编号（外键，关联 customers.customer_id）)；product_id(商品编号)；product_name(商品名称)；category(商品品类（饮料乳品/休闲食品/粮油调味/日化清洁/母婴用品）)；region(订单所属大区（华东/华南/华北/西南/华中）)；channel(销售渠道（线上商城/线下门店/社区团购）)；quantity(购买件数)；unit_price(成交单价（元）)；unit_cost(单位成本（元）)；revenue(订单成交额（元）= quantity × unit_price)；is_refund(是否全额退款（1=已退款，0=有效订单；有效经营口径默认过滤 is_refund=0）)",
+    "key": "sales"
+  },
+  {
+    "id": "table_customers",
+    "type": "schema",
+    "title": "数据表结构-customers",
+    "text": "数据表：客户主数据表（customers），粒度：客户（每位脱敏客户一条记录），主键：customer_id。字段：customer_id(客户编号（主键）)；region(客户归属大区)；city(客户所在城市（仅到地级市，无具体地址）)；customer_tier(CRM客户等级（高价值/成长型/普通型/沉睡型）)；channel(客户主渠道)；signup_date(注册日期)；age_band(年龄段区间（脱敏区间值）)",
+    "key": "customers"
+  },
+  {
+    "id": "table_inventory",
+    "type": "schema",
+    "title": "数据表结构-inventory",
+    "text": "数据表：月末库存快照表（inventory），粒度：月度 × 大区 × 单品快照，主键：(snapshot_month, product_id, region)。字段：snapshot_month(快照月份 YYYY-MM)；product_id(商品编号)；product_name(商品名称)；category(商品品类)；region(仓库所属大区)；stock_qty(月末库存件数)；avg_cost(库存平均单位成本（元）)；stock_amount(月末库存金额（元）= stock_qty × avg_cost)；inbound_qty(当月入库件数)；outbound_qty(当月出库件数)",
+    "key": "inventory"
+  },
+  {
+    "id": "table_finance",
+    "type": "schema",
+    "title": "数据表结构-finance",
+    "text": "数据表：月度大区财务汇总表（finance），粒度：月度 × 大区，主键：(month, region)。字段：month(会计月份 YYYY-MM)；region(大区)；revenue_total(财务确认营业收入（元，扣除退款与渠道返点后按权责发生制确认）)；cost_total(营业成本（元）)；operating_expense(运营与管理费用（元）)；marketing_expense(营销费用（元）)；net_profit(净利润（元）= revenue_total - cost_total - operating_expense - marketing_expense)；budget_revenue(预算收入目标（元）)；cash_inflow(经营性现金流入（元）)",
+    "key": "finance"
+  },
+  {
+    "id": "rule_1",
+    "type": "rule",
+    "title": "业务规则1",
+    "text": "有效订单规则：凡涉及销售额、毛利、毛利率、销量、订单量的查询，默认过滤 is_refund = 0。",
+    "key": "rule_1"
+  },
+  {
+    "id": "rule_2",
+    "type": "rule",
+    "title": "业务规则2",
+    "text": "粒度不混算规则：sales 是订单粒度，inventory 是月度×大区×单品粒度，finance 是月度×大区粒度；跨表对比必须先各自按相同维度预聚合再合并，禁止直接明细 JOIN 造成数据扇出翻倍。",
+    "key": "rule_2"
+  },
+  {
+    "id": "rule_3",
+    "type": "rule",
+    "title": "业务规则3",
+    "text": "时间半开区间规则：日期字段为 YYYY-MM-DD 字符串，月份过滤使用 order_date >= 'YYYY-MM-01' AND order_date < '下月01日'，季度同理，避免漏算月末当天。",
+    "key": "rule_3"
+  },
+  {
+    "id": "rule_4",
+    "type": "rule",
+    "title": "业务规则4",
+    "text": "时点库存规则：库存量与库存金额为月末时点值，跨月窗口只能取最后一个月快照或求月均，不能把多个月末库存直接相加。",
+    "key": "rule_4"
+  },
+  {
+    "id": "rule_5",
+    "type": "rule",
+    "title": "业务规则5",
+    "text": "比率计算规则：毛利率与净利率必须先 SUM 分子和分母再相除，不能对比率列直接 AVG（除非明确说明为简单平均）。",
+    "key": "rule_5"
+  },
+  {
+    "id": "rule_6",
+    "type": "rule",
+    "title": "业务规则6",
+    "text": "人工复核规则：所有输出仅作经营参考（AI 生成，仅供参考），涉及调价、大规模补货等关键决策须由业务负责人复核确认。",
+    "key": "rule_6"
+  }
+]
