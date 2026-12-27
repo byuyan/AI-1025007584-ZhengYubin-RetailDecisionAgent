@@ -140,6 +140,18 @@ REFS = {
         "text": "月之暗面. Moonshot AI 开放平台文档[EB/OL]. [2026-12-27]. ",
         "url": "https://platform.moonshot.cn/docs",
     },
+    "lei2025spider": {
+        "text": "LEI F, CHEN J, YE Y, et al. Spider 2.0: Evaluating language models on real-world enterprise text-to-SQL workflows[C/OL]//Proceedings of the International Conference on Learning Representations (ICLR). 2025[2026-12-27]. ",
+        "url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf",
+    },
+    "li2023bird": {
+        "text": "LI J, HUI B, QU G, et al. Can LLM already serve as a database interface? A BIg bench for large-scale database grounded text-to-SQLs[C/OL]//Advances in Neural Information Processing Systems 36. 2023[2026-12-27]. ",
+        "url": "https://arxiv.org/abs/2305.03111",
+    },
+    "birdboard2026": {
+        "text": "BIRD-bench 项目组. BIRD Text-to-SQL 官方排行榜[EB/OL]. [2026-12-27]. ",
+        "url": "https://bird-bench.github.io/",
+    },
 }
 
 

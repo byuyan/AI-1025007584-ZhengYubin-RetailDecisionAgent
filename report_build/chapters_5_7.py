@@ -231,7 +231,7 @@ def build_chapters_5_7(rb, pack):
     rb.h2("6.5 SQL 静态安全审计攻击测试")
     rb.body(
         f"除入口自然语言拦截外，针对绕过自然语言直接传入 SQL 的情况，本设计构造了 12 条针对 `security.audit_sql` 的安全测试，其中 10 条为恶意或危险 SQL，2 条为正常 SELECT 与跨表 JOIN。"
-        f"实测结果 {S['security']['sql_attack_pass']}/12 全部符合预期，通过率为 100%，明细见表 12。"
+        f"实测结果 {S['security']['sql_attack_pass']}/12 全部符合预期，通过率为 100%，明细见表 {rb.peek_tbl()}。"
     )
     audit_rows = []
     for i, a in enumerate(pack["audit_records"], 1):
