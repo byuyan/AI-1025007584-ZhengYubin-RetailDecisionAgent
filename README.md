@@ -134,3 +134,8 @@ python tests/run_evaluation.py
 - 新增 `src/retail_agent/fallback.py`：将 P0 安全阻断 / P1 主动澄清 / P2 反思自愈 / P3 人工兜底四级策略独立封装，`chat` 与 `run_scenario` 返回统一注入 `fallback_level`、`confidence`（透明可复算的结果置信度）与 `evidence`（口径、RAG、SQL 审计、自检证据链）字段。
 - 修复 `tools.py` 在非标准入参异常路径下的 `meta` 未赋值二次报错隐患。
 - 新增四级兜底决策流程图（`docs/figures/fig3_fallback_decision.png`）、UML 交互时序图（`fig3_sequence.png`）与 8 项分级测试记录（`fallback_level_tests.json`，实测 8/8 通过）。
+
+### 迭代 3 新增：多知识单元协同论证与三组架构对照实验
+- 新增可复现对照脚本 `scripts/benchmark_architecture_ab.py`（支持 `--with-llm` 在配置 `LLM_API_KEY` 时追加真实大模型实测；未配置 Key 时如实标注 B 组为文献典型错误模式模拟而非伪造 LLM 分数）。
+- 实测 24 条金标准：A 朴素规则 EX=12.5%（3/24），B 无约束直译模拟 EX=33.33%（8/24），C 本系统混合架构 EX=100%（24/24）；B 组 16 个失败中 15 个为“SQL 可执行但口径算错”的静默错误。
+- 新增课程四大知识单元协同串联图（`fig4_knowledge_integration.png`）与三组对照实验图（`fig4_architecture_ab.png`），报告新增 4.4 节。

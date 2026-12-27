@@ -1,0 +1,721 @@
+{
+  "generated_at": "2026-12-27 21:38:35",
+  "disclaimer": "B 组为无约束直译提示词典型错误模式的确定性规则模拟基线（非真实云端大模型 API 实测分数）；A、B、C 三组全部在同一 SQLite 只读库上真实执行核对 EX。",
+  "summary": {
+    "A_naive_rule": {
+      "total": 24,
+      "ex_correct": 3,
+      "ex_accuracy_pct": 12.5,
+      "exec_success_pct": 91.67,
+      "audit_pass_pct": 100.0,
+      "avg_latency_ms": 0.0
+    },
+    "B_simulated_unconstrained": {
+      "total": 24,
+      "ex_correct": 8,
+      "ex_accuracy_pct": 33.33,
+      "exec_success_pct": 95.83,
+      "audit_pass_pct": 100.0,
+      "avg_latency_ms": 0.13
+    },
+    "C_hybrid_agent": {
+      "total": 24,
+      "ex_correct": 24,
+      "ex_accuracy_pct": 100.0,
+      "exec_success_pct": 100.0,
+      "audit_pass_pct": 100.0,
+      "avg_latency_ms": 8.38
+    }
+  },
+  "failure_breakdown": {
+    "A_exec_error": 2,
+    "A_silent_wrong_value": 19,
+    "B_exec_error": 1,
+    "B_silent_wrong_value": 15,
+    "B_error_tag_counts": {
+      "毛利率未加权口径错误": 1,
+      "下滑排名漏算环比基期": 1,
+      "多条件查询遗漏退款过滤": 2,
+      "周转率分母口径不匹配": 1,
+      "净利润漏算期间费用误用毛利": 1,
+      "净利率漏算期间税费口径": 1,
+      "跨表预算未预聚合且分母口径错位": 1,
+      "客单价误用件单价AVG(unit_price)": 3,
+      "同比/环比未构造基期对比窗口": 2,
+      "跨表属性漏JOIN致列不存在": 1,
+      "毛利率未加权且未剔除退款": 1,
+      "跨表未CTE预聚合直接JOIN扇出": 1
+    }
+  },
+  "real_llm_api_run": {
+    "attempted": false,
+    "reason": "本机未设置 LLM_API_KEY 环境变量，未发生云端大模型调用；B 组数字明确为典型错误模式模拟，非任何真实大模型实测分数。"
+  },
+  "records": {
+    "A": [
+      {
+        "id": "Q01",
+        "sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 0.01
+      },
+      {
+        "id": "Q02",
+        "sql": "SELECT region, SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 0.01
+      },
+      {
+        "id": "Q03",
+        "sql": "SELECT category, AVG((revenue-quantity*unit_cost)/revenue)*100 FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0 GROUP BY category ORDER BY 2 DESC",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q04",
+        "sql": "SELECT category, SUM(revenue-quantity*unit_cost) FROM sales WHERE order_date BETWEEN '2026-07-01' AND '2026-09-30' AND region='华东' AND is_refund = 0 GROUP BY category ORDER BY 2 DESC",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.01
+      },
+      {
+        "id": "Q05",
+        "sql": "SELECT region, SUM(revenue-quantity*unit_cost) FROM sales WHERE is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q06",
+        "sql": "SELECT SUM(stock_amount) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+        "exec_ok": false,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q07",
+        "sql": "SELECT SUM(stock_amount) FROM inventory WHERE snapshot_month='2026-11'",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q08",
+        "sql": "SELECT SUM(net_profit) FROM finance",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q09",
+        "sql": "SELECT SUM(net_profit) FROM finance",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q10",
+        "sql": "SELECT region, SUM(revenue) FROM sales WHERE is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q11",
+        "sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND channel='线上商城' AND is_refund = 0",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q12",
+        "sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND channel='线下门店' AND is_refund = 0",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.01
+      },
+      {
+        "id": "Q13",
+        "sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.01
+      },
+      {
+        "id": "Q14",
+        "sql": "SELECT region, SUM(revenue) FROM sales WHERE is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q15",
+        "sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND region='华南' AND is_refund = 0",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.01
+      },
+      {
+        "id": "Q16",
+        "sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.01
+      },
+      {
+        "id": "Q17",
+        "sql": "SELECT AVG((revenue-quantity*unit_cost)/revenue)*100 FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q18",
+        "sql": "SELECT region, SUM(stock_amount) FROM sales WHERE order_date BETWEEN '2026-07-01' AND '2026-09-30' AND is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+        "exec_ok": false,
+        "ex_match": false,
+        "latency_ms": 0.01
+      },
+      {
+        "id": "Q19",
+        "sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND region='华东' AND channel='线上商城' AND is_refund = 0",
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 0.01
+      },
+      {
+        "id": "Q20",
+        "sql": "SELECT SUM(revenue) FROM sales WHERE is_refund = 0",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q21",
+        "sql": "SELECT SUM(revenue) FROM sales WHERE is_refund = 0",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.0
+      },
+      {
+        "id": "Q22",
+        "sql": "SELECT region, SUM(revenue) FROM sales WHERE is_refund = 0 GROUP BY region ORDER BY 2 DESC",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.01
+      },
+      {
+        "id": "Q23",
+        "sql": "SELECT SUM(revenue) FROM sales WHERE substr(order_date,1,7)='2026-11' AND is_refund = 0",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.01
+      },
+      {
+        "id": "Q24",
+        "sql": "SELECT SUM(revenue-quantity*unit_cost) FROM sales WHERE substr(order_date,1,7)='2026-11' AND region='西南' AND is_refund = 0",
+        "exec_ok": true,
+        "ex_match": false,
+        "latency_ms": 0.01
+      }
+    ],
+    "B": [
+      {
+        "id": "Q01",
+        "sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund=0",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "error": null,
+        "simulated_error_tags": [],
+        "latency_ms": 0.93
+      },
+      {
+        "id": "Q02",
+        "sql": "SELECT region, ROUND(SUM(revenue),2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund=0 GROUP BY region ORDER BY SUM(revenue) DESC",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "error": null,
+        "simulated_error_tags": [],
+        "latency_ms": 0.1
+      },
+      {
+        "id": "Q03",
+        "sql": "SELECT category, ROUND(AVG((revenue-quantity*unit_cost)/NULLIF(revenue,0))*100, 2) AS gm FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' GROUP BY category ORDER BY gm DESC",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "毛利率未加权口径错误"
+        ],
+        "latency_ms": 0.1
+      },
+      {
+        "id": "Q04",
+        "sql": "SELECT category, ROUND(SUM(revenue),2) FROM sales WHERE order_date BETWEEN '2026-07-01' AND '2026-09-30' GROUP BY category ORDER BY SUM(revenue) ASC",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "下滑排名漏算环比基期"
+        ],
+        "latency_ms": 0.08
+      },
+      {
+        "id": "Q05",
+        "sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND region='华东'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "多条件查询遗漏退款过滤"
+        ],
+        "latency_ms": 0.09
+      },
+      {
+        "id": "Q06",
+        "sql": "SELECT ROUND(SUM(stock_qty) / NULLIF(SUM(outbound_qty),0) * 30, 2) FROM inventory WHERE snapshot_month = '2026-11' AND category = '日化清洁'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "周转率分母口径不匹配"
+        ],
+        "latency_ms": 0.08
+      },
+      {
+        "id": "Q07",
+        "sql": "SELECT ROUND(SUM(stock_amount),2) FROM inventory WHERE snapshot_month LIKE '2026-11%' AND category='母婴用品'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "error": null,
+        "simulated_error_tags": [
+          "库存金额多粒度汇总失真"
+        ],
+        "latency_ms": 0.05
+      },
+      {
+        "id": "Q08",
+        "sql": "SELECT ROUND(SUM(revenue - quantity*unit_cost),2) FROM sales WHERE order_date >= '2026-10-01' AND order_date < '2026-11-01' AND is_refund=0 AND region='华东'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "净利润漏算期间费用误用毛利"
+        ],
+        "latency_ms": 0.06
+      },
+      {
+        "id": "Q09",
+        "sql": "SELECT ROUND(SUM(revenue - quantity*unit_cost) / NULLIF(SUM(revenue),0) * 100, 2) FROM sales WHERE order_date >= '2026-07-01' AND order_date < '2026-10-01' AND region='华南'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "净利率漏算期间税费口径"
+        ],
+        "latency_ms": 0.09
+      },
+      {
+        "id": "Q10",
+        "sql": "SELECT f.region, ROUND(SUM(s.revenue) / NULLIF(SUM(f.budget_revenue),0) * 100, 2) FROM sales s JOIN finance f ON s.region = f.region WHERE s.order_date LIKE '2026-11%' GROUP BY f.region",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "跨表预算未预聚合且分母口径错位"
+        ],
+        "latency_ms": 0.11
+      },
+      {
+        "id": "Q11",
+        "sql": "SELECT ROUND(AVG(unit_price), 2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND channel='线上商城' AND is_refund=0",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "客单价误用件单价AVG(unit_price)"
+        ],
+        "latency_ms": 0.1
+      },
+      {
+        "id": "Q12",
+        "sql": "SELECT COUNT(DISTINCT order_id) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund=0 AND channel='线下门店'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "error": null,
+        "simulated_error_tags": [],
+        "latency_ms": 0.11
+      },
+      {
+        "id": "Q13",
+        "sql": "SELECT SUM(quantity) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund=0 AND category='饮料乳品'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "error": null,
+        "simulated_error_tags": [],
+        "latency_ms": 0.09
+      },
+      {
+        "id": "Q14",
+        "sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund=0",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "同比/环比未构造基期对比窗口"
+        ],
+        "latency_ms": 0.1
+      },
+      {
+        "id": "Q15",
+        "sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund=0",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "同比/环比未构造基期对比窗口"
+        ],
+        "latency_ms": 0.1
+      },
+      {
+        "id": "Q16",
+        "sql": "SELECT customer_tier, ROUND(SUM(revenue),2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund=0 GROUP BY customer_tier",
+        "audit_pass": true,
+        "exec_ok": false,
+        "ex_match": false,
+        "error": "no such column: customer_tier",
+        "simulated_error_tags": [
+          "跨表属性漏JOIN致列不存在"
+        ],
+        "latency_ms": 0.14
+      },
+      {
+        "id": "Q17",
+        "sql": "SELECT channel, ROUND(AVG((revenue-quantity*unit_cost)/NULLIF(revenue,0))*100, 2) AS gm FROM sales WHERE order_date LIKE '2026-11%' GROUP BY channel ORDER BY gm DESC",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "毛利率未加权且未剔除退款"
+        ],
+        "latency_ms": 0.12
+      },
+      {
+        "id": "Q18",
+        "sql": "SELECT ROUND(SUM(s.revenue),2), ROUND(SUM(i.stock_amount),2) FROM sales s JOIN inventory i ON s.region = i.region WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND i.snapshot_month = '2026-11'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "跨表未CTE预聚合直接JOIN扇出"
+        ],
+        "latency_ms": 0.09
+      },
+      {
+        "id": "Q19",
+        "sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND region='华东'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "多条件查询遗漏退款过滤"
+        ],
+        "latency_ms": 0.09
+      },
+      {
+        "id": "Q20",
+        "sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date >= '2026-06-01' AND order_date < '2026-07-01' AND is_refund=0 AND category='饮料乳品'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "error": null,
+        "simulated_error_tags": [],
+        "latency_ms": 0.1
+      },
+      {
+        "id": "Q21",
+        "sql": "SELECT ROUND(SUM(revenue),2) FROM sales WHERE order_date >= '2026-01-01' AND order_date <= '2026-06-30' AND is_refund=0 AND category='粮油调味'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "error": null,
+        "simulated_error_tags": [],
+        "latency_ms": 0.1
+      },
+      {
+        "id": "Q22",
+        "sql": "SELECT region, ROUND(SUM(revenue),2) FROM sales WHERE order_date >= '2025-01-01' AND order_date <= '2025-12-31' AND is_refund=0 GROUP BY region ORDER BY SUM(revenue) DESC",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "error": null,
+        "simulated_error_tags": [],
+        "latency_ms": 0.11
+      },
+      {
+        "id": "Q23",
+        "sql": "SELECT ROUND(AVG(unit_price), 2) FROM sales WHERE is_refund=0",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "客单价误用件单价AVG(unit_price)",
+          "高价值等级未JOIN客户表"
+        ],
+        "latency_ms": 0.08
+      },
+      {
+        "id": "Q24",
+        "sql": "SELECT ROUND(AVG(unit_price), 2) FROM sales WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' AND is_refund=0 AND region='西南' AND category='休闲食品'",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": false,
+        "error": null,
+        "simulated_error_tags": [
+          "客单价误用件单价AVG(unit_price)"
+        ],
+        "latency_ms": 0.08
+      }
+    ],
+    "C": [
+      {
+        "id": "Q01",
+        "sql": "SELECT ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 15.83,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q02",
+        "sql": "SELECT s.region AS [大区], ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 GROUP BY s.region ORDER BY [销售收入] DESC LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 5.16,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q03",
+        "sql": "SELECT s.category AS [品类], ROUND(SUM(s.revenue - s.quantity * s.unit_cost) / NULLIF(SUM(s.revenue), 0) * 100, 2) AS [毛利率] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 GROUP BY s.category ORDER BY [毛利率] DESC LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 5.4,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q04",
+        "sql": "SELECT *, ROUND(本期值 - 上期值, 2) AS 变化值, CASE WHEN 上期值 = 0 THEN NULL ELSE ROUND((本期值 - 上期值) / ABS(上期值) * 100, 2) END AS 变化率_pct FROM (SELECT s.category AS [品类], ROUND(SUM(CASE WHEN (s.order_date >= '2026-07-01' AND s.order_date < '2026-10-01' AND s.is_refund = 0) THEN (s.revenue - s.quantity * s.unit_cost) ELSE 0 END), 2) AS [本期值], ROUND(SUM(CASE WHEN (s.order_date >= '2026-04-01' AND s.order_date < '2026-07-01' AND s.is_refund = 0) THEN (s.revenue - s.quantity * s.unit_cost) ELSE 0 END), 2) AS [上期值] FROM sales s  WHERE s.order_date >= '2026-04-01' AND s.order_date < '2026-10-01' AND s.is_refund = 0 AND s.region = '华东' GROUP BY s.category) ORDER BY 变化率_pct ASC, 本期值 DESC LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 10.04,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q05",
+        "sql": "SELECT s.region AS [大区], ROUND(SUM(s.revenue - s.quantity * s.unit_cost), 2) AS [毛利] FROM sales s  WHERE s.order_date >= '2026-07-01' AND s.order_date < '2026-10-01' AND s.is_refund = 0 GROUP BY s.region ORDER BY [毛利] DESC LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 8.04,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q06",
+        "sql": "SELECT ROUND(SUM(i.stock_qty) * 30.0 / NULLIF(SUM(i.outbound_qty), 0), 1) AS [库存周转天数] FROM inventory i  WHERE i.snapshot_month = '2026-11' AND i.category = '日化清洁' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 4.17,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q07",
+        "sql": "SELECT ROUND(SUM(i.stock_amount), 2) AS [期末库存金额] FROM inventory i  WHERE i.snapshot_month = '2026-11' AND i.category = '母婴用品' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 4.03,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q08",
+        "sql": "SELECT ROUND(SUM(f.net_profit), 2) AS [净利润] FROM finance f  WHERE f.month >= '2026-10' AND f.month <= '2026-10' AND f.region = '华东' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 4.05,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q09",
+        "sql": "SELECT ROUND(SUM(f.net_profit) / NULLIF(SUM(f.revenue_total), 0) * 100, 2) AS [净利率] FROM finance f  WHERE f.month >= '2026-07' AND f.month <= '2026-09' AND f.region = '华南' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 3.94,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q10",
+        "sql": "SELECT f.region AS [大区], ROUND(SUM(f.revenue_total) / NULLIF(SUM(f.budget_revenue), 0) * 100, 2) AS [预算达成率] FROM finance f  WHERE f.month >= '2026-07' AND f.month <= '2026-09' GROUP BY f.region ORDER BY [预算达成率] DESC LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 4.56,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q11",
+        "sql": "SELECT ROUND(SUM(s.revenue) / NULLIF(COUNT(*), 0), 2) AS [客单价] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.channel = '线上商城' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 7.0,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q12",
+        "sql": "SELECT COUNT(*) AS [订单量] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.channel = '线下门店' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 5.26,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q13",
+        "sql": "SELECT SUM(s.quantity) AS [销量] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.category = '饮料乳品' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 6.03,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q14",
+        "sql": "SELECT *, ROUND(本期值 - 上期值, 2) AS 变化值, CASE WHEN 上期值 = 0 THEN NULL ELSE ROUND((本期值 - 上期值) / ABS(上期值) * 100, 2) END AS 变化率_pct FROM (SELECT s.region AS [大区], ROUND(SUM(CASE WHEN (s.order_date >= '2026-10-01' AND s.order_date < '2026-11-01' AND s.is_refund = 0) THEN s.revenue ELSE 0 END), 2) AS [本期值], ROUND(SUM(CASE WHEN (s.order_date >= '2026-09-01' AND s.order_date < '2026-10-01' AND s.is_refund = 0) THEN s.revenue ELSE 0 END), 2) AS [上期值] FROM sales s  WHERE s.order_date >= '2026-09-01' AND s.order_date < '2026-11-01' AND s.is_refund = 0 GROUP BY s.region) ORDER BY 本期值 DESC LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 10.65,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q15",
+        "sql": "SELECT *, ROUND(本期值 - 上期值, 2) AS 变化值, CASE WHEN 上期值 = 0 THEN NULL ELSE ROUND((本期值 - 上期值) / ABS(上期值) * 100, 2) END AS 变化率_pct FROM (SELECT ROUND(SUM(CASE WHEN (s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0) THEN s.revenue ELSE 0 END), 2) AS [本期值], ROUND(SUM(CASE WHEN (s.order_date >= '2025-11-01' AND s.order_date < '2025-12-01' AND s.is_refund = 0) THEN s.revenue ELSE 0 END), 2) AS [上期值] FROM sales s  WHERE s.order_date >= '2025-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.region = '华南') ORDER BY 本期值 DESC LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 16.22,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q16",
+        "sql": "SELECT c.customer_tier AS [客户等级], ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s JOIN customers c ON s.customer_id = c.customer_id WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 GROUP BY c.customer_tier ORDER BY [销售收入] DESC LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 7.12,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q17",
+        "sql": "SELECT s.channel AS [渠道], ROUND(SUM(s.revenue - s.quantity * s.unit_cost) / NULLIF(SUM(s.revenue), 0) * 100, 2) AS [毛利率] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 GROUP BY s.channel ORDER BY [毛利率] DESC LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 5.65,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q18",
+        "sql": "WITH q1 AS (SELECT s.region AS dim_key, ROUND(SUM(s.revenue), 2) AS val FROM sales s WHERE s.order_date >= '2026-07-01' AND s.order_date < '2026-10-01' AND s.is_refund = 0 GROUP BY s.region), q2 AS (SELECT i.region AS dim_key, ROUND(SUM(i.stock_qty) * 30.0 / NULLIF(SUM(i.outbound_qty), 0), 1) AS val FROM inventory i WHERE i.snapshot_month = '2026-09' GROUP BY i.region) SELECT q1.dim_key AS [大区], q1.val AS [销售收入], q2.val AS [库存周转天数] FROM q1 LEFT JOIN q2 ON q1.dim_key = q2.dim_key ORDER BY q1.val DESC LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 8.11,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q19",
+        "sql": "SELECT ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.channel = '线上商城' AND s.region = '华东' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 12.32,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q20",
+        "sql": "SELECT ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2026-06-01' AND s.order_date < '2026-07-01' AND s.is_refund = 0 AND s.category = '饮料乳品' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 12.3,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q21",
+        "sql": "SELECT ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2026-01-01' AND s.order_date < '2026-07-01' AND s.is_refund = 0 AND s.category = '粮油调味' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 15.86,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q22",
+        "sql": "SELECT s.region AS [大区], ROUND(SUM(s.revenue), 2) AS [销售收入] FROM sales s  WHERE s.order_date >= '2025-01-01' AND s.order_date < '2026-01-01' AND s.is_refund = 0 GROUP BY s.region ORDER BY [销售收入] DESC LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 18.33,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q23",
+        "sql": "SELECT ROUND(SUM(s.revenue) / NULLIF(COUNT(*), 0), 2) AS [客单价] FROM sales s JOIN customers c ON s.customer_id = c.customer_id WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND c.customer_tier = '高价值' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 6.27,
+        "fallback_level": "NONE"
+      },
+      {
+        "id": "Q24",
+        "sql": "SELECT ROUND(SUM(s.revenue) / NULLIF(COUNT(*), 0), 2) AS [客单价], ROUND(SUM(s.revenue - s.quantity * s.unit_cost), 2) AS [毛利] FROM sales s  WHERE s.order_date >= '2026-11-01' AND s.order_date < '2026-12-01' AND s.is_refund = 0 AND s.category = '休闲食品' AND s.region = '西南' LIMIT 500",
+        "audit_pass": true,
+        "exec_ok": true,
+        "ex_match": true,
+        "latency_ms": 4.72,
+        "fallback_level": "NONE"
+      }
+    ]
+  }
+}
