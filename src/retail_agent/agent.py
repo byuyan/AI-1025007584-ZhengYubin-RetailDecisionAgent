@@ -86,9 +86,10 @@ class RetailAgent:
             dp_focus = params.get("price_change_pct")
             if dp_focus is not None:
                 dp_focus = float(dp_focus)
+                dp_focus = int(dp_focus) if dp_focus.is_integer() else dp_focus
                 from .database import get_readonly_connection
-                if tr.get("ok"):
-                    # 将滑块指定的任意调价幅度一并插入敏感性表
+                if tr.get("ok") and all(s["price_change_pct"] != dp_focus for s in tr["scenarios"]):
+                    # 滑块指定的非网格调价幅度一并插入敏感性表（已在网格内的幅度不重复追加）
                     base = tr["baseline"]
                     q_new_ratio = (1 + dp_focus / 100.0) ** el
                     rev_new = base["revenue"] * q_new_ratio * (1 + dp_focus / 100.0)
@@ -665,13 +666,13 @@ class RetailAgent:
         if is_replen:
             cols = ["补货变动（%）", "模拟库存金额（元）", "资金占用变化（元）", "周转天数（天）", "估算月持有成本（元）"]
             rows = [{"补货变动（%）": s["stock_change_pct"], "模拟库存金额（元）": s["stock_amount"], "资金占用变化（元）": s["capital_delta"], "周转天数（天）": s["turnover_days"], "估算月持有成本（元）": s["monthly_holding_cost"]} for s in tr["scenarios"]]
-            chart = {"type": "line", "title": "不同补货幅度下的周转天数变化", "labels": [f"{s['stock_change_pct']:+.0f}%" for s in tr["scenarios"]], "series": [{"name": "周转天数", "data": [s["turnover_days"] for s in tr["scenarios"]]}]}
+            chart = {"type": "line", "title": "不同补货幅度下的周转天数变化", "labels": [f"{s['stock_change_pct']:+.0f}%" if s['stock_change_pct'] else "0%" for s in tr["scenarios"]], "series": [{"name": "周转天数", "data": [s["turnover_days"] for s in tr["scenarios"]]}]}
             insights = [f"当前周转天数 {tr['baseline']['turnover_days']} 天，库存金额 {tr['baseline']['stock_amount']:,.0f} 元", "库存周转天数对补货幅度近似线性敏感，但仓储资金占用随库存线性增长"]
             sug = ["优先对周转慢且毛利下滑的品类去库存，对高周转畅销品做安全库存动态补货（AI 生成，仅供参考）。"]
         else:
             cols = ["价格变动（%）", "预计销量变动（%）", "模拟销售收入（元）", "模拟毛利（元）", "毛利增减额（元）", "毛利增减率（%）"]
             rows = [{"价格变动（%）": s["price_change_pct"], "预计销量变动（%）": s["qty_change_pct"], "模拟销售收入（元）": s["revenue"], "模拟毛利（元）": s["gross_profit"], "毛利增减额（元）": s["gp_delta"], "毛利增减率（%）": s["gp_delta_pct"]} for s in tr["scenarios"]]
-            chart = {"type": "line", "title": "不同调价幅度对毛利的影响（多弹性假设对比）", "labels": [f"{s['price_change_pct']:+.0f}%" for s in tr["scenarios"]], "series": [{"name": "模拟毛利", "data": [s["gross_profit"] for s in tr["scenarios"]]}]}
+            chart = {"type": "line", "title": "不同调价幅度对毛利的影响（多弹性假设对比）", "labels": [f"{s['price_change_pct']:+.0f}%" if s['price_change_pct'] else "0%" for s in tr["scenarios"]], "series": [{"name": "模拟毛利", "data": [s["gross_profit"] for s in tr["scenarios"]]}]}
             insights = [f"基期毛利率 {tr['baseline']['gross_margin_pct']}%，价格弹性基准假设 E={tr['elasticity']}", "最优调价区间随弹性假设变化明显：" + "；".join(f"E={s['elasticity']} 时最优 {s['best_price_change_pct']:+}%" for s in tr["elasticity_sensitivity"])]
             sug = ["降价能否增利取决于真实需求弹性：当弹性绝对值较小（顾客对价格不敏感）时，降价会直接减少毛利。建议先对少量门店试价测算真实弹性，再决定全渠道调价（AI 生成，仅供参考）。"]
         return {

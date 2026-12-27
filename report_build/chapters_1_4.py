@@ -1,3 +1,4 @@
+import json
 # -*- coding: utf-8 -*-
 """报告第 1～4 章：摘要、背景与问题定义、整体架构设计、关键技术方案详述。"""
 from docx.shared import Pt
@@ -375,7 +376,7 @@ def build_chapters_1_4(rb):
     )
 
     # ---------------- 3.6 四级异常兜底决策与标准交互时序 ----------------
-    rb.h2("3.6 四级异常兜底决策体系与标准交互时序")
+    rb.h2("3.7 四级异常兜底决策体系与标准交互时序")
     import json as _json
     from pathlib import Path as _Path
     _fb_path = _Path(__file__).resolve().parent.parent / "docs" / "reports" / "fallback_level_tests.json"
@@ -400,12 +401,12 @@ def build_chapters_1_4(rb):
     rb.body(
         "四级兜底体系的决策流程如图" + f"{rb.peek_fig()}" + "所示。正常无异常查询的输出标记为 `fallback_level=NONE`（常规执行），自愈成功的查询保留 `fallback_level=P2` 标记以提醒用户该结果经历过自动修正；一旦反思过程中涉及越权字段（如试图把 `product_name` 错映射替换时绝不触碰 `phone`）或超过重试上限，系统立即由 P2 降级为 P3 转人工，而不是强行拼一条能跑通但含义错误的 SQL。"
     )
-    rb.figure("fig3_fallback_decision.png", "四级异常兜底决策流程图", width_cm=15.6)
+    rb.figure("docs/figures/fig3_fallback_decision.png", "四级异常兜底决策流程图", max_w_cm=15.2, max_h_cm=15.5)
     rb.body(
         "为了完整展现各对象在一次交互中的消息收发次序与生命线激活区间，图" + f"{rb.peek_fig()}" + "给出了符合 UML 规范的时序图：用矩形表示参与者生命线顶端的类/组件实例、用细矩形条表示激活期、实线实心箭头表示同步调用、虚线箭头表示返回消息，并用带五边形 `alt` 标签的组合片段框划分四路互斥分支（operand）。"
         "可以看到，P0 分支在步骤 3 入口安全审查后即可返回，SQLite 生命线在整个分支中完全未激活，从物理连接上保证了恶意输入不可能触达数据库。"
     )
-    rb.figure("fig3_sequence.png", "RetailAgent 核心交互 UML 时序图（含 alt 四路分支片段）", width_cm=16.2)
+    rb.figure("docs/figures/fig3_sequence.png", "RetailAgent 核心交互 UML 时序图（含 alt 四路分支片段）", max_w_cm=15.2, max_h_cm=15.5)
     rb.body(
         f"为检验四级兜底策略不是纸面设计，我们编写了专项分级测试 `scripts/make_iter2_assets.py` 中的 `run_fallback_tests()`，覆盖四类兜底等级及正常对照共 {_fb['total']} 个代表性场景。实测通过 {_fb['passed']}/{_fb['total']}（通过率 {_fb['pass_rate_pct']:.2f}%），逐条实测结果见表{rb.peek_tbl()}（完整数据落盘于 `docs/reports/fallback_level_tests.json`）。"
     )
@@ -566,7 +567,7 @@ def build_chapters_1_4(rb):
         "判断一个项目是否真正“有机串联”多个课程知识单元，关键不在于代码里同时调用了几种技术，而在于前一个知识单元的输出能否成为后一个知识单元的输入、彼此能否在决策链上互相校正。"
         "本系统调用知识表示与逻辑推理、搜索与状态空间规划、机器学习与统计建模、自然语言处理与大模型共 4 个知识单元，它们之间的输入输出耦合关系如图" + f"{rb.peek_fig()}" + "所示。"
     )
-    rb.figure("fig4_knowledge_integration.png", "四大课程知识单元的角色分工与数据流协同关系图", width_cm=16.2)
+    rb.figure("docs/figures/fig4_knowledge_integration.png", "四大课程知识单元的角色分工与数据流协同关系图", max_w_cm=15.2, max_h_cm=15.5)
     rb.body(
         "具体而言，四条跨单元直接协同关系构成了闭环。其一，知识表示单元产出的指标口径谓词（如客单价等于销售收入除以去重订单数、退款标记 is_refund=0 必须过滤）一方面注入搜索规划单元的 SQL 模板生成器，另一方面作为 RAG 知识文档和提示词变量 `rag_rules` 注入自然语言与大模型单元的上下文，约束模型候选输出。"
         "其二，机器学习单元训练的逻辑回归意图分类器给出的验证集准确率为 97.30%（高于纯关键词基线的 89.19%），其类别概率与规则槽位置信度共同辅助规划器判断是否进入澄清分支。"
@@ -615,7 +616,7 @@ def build_chapters_1_4(rb):
         widths_cm=[1.0, 6.0, 2.2, 2.1, 2.4, 2.3],
         font_pt=9.2,
     )
-    rb.figure("fig4_architecture_ab.png", "三组方案执行指标与失败后果分解对比图", width_cm=15.8)
+    rb.figure("docs/figures/fig4_architecture_ab.png", "三组方案执行指标与失败后果分解对比图", max_w_cm=15.2, max_h_cm=15.5)
     rb.body(
         f"**基线口径的诚实声明**：A 组直接调用朴素正则映射函数；C 组调用本系统完整 `RetailAgent.chat`。B 组用于模拟“把 DDL 交给通用模型、去掉业务口径 RAG 与规划自检直接直译”的效果——由于本次离线评测环境未设置 `LLM_API_KEY`（`is_llm_available()` 为 False），本实验**未发生任何云端大模型 API 调用，也不伪造大模型实测分数**。"
         "B 组的数字来自一个显式公开的典型错误模式规则模拟器：对简单单表问法假定直译正确，对客单价、毛利率加权、跨表客户等级关联、跨表预聚合、同比环比基期与退款过滤按文献公认错误类型施加确定性偏差规则。若教师或评审配置了 Kimi/千问密钥，执行 `python scripts/benchmark_architecture_ab.py --with-llm` 可自动追加真实大模型 24 题实测并把分数写入 JSON 的 `real_llm_api_run` 字段。"
@@ -641,7 +642,7 @@ def build_chapters_1_4(rb):
     rb.bullet("**图表美学与多端响应式**：使用原生 Canvas 2D 重绘四类图表——蓝绿纵向渐变圆角柱（单序列自动标注顶部数值）、带浅蓝渐变填充区的折线（第二序列自动切换虚线用于预测对比）、带中心总计的内孔环形图（展示百分比）、双环晕染散点图，并采用分段控件（Segmented Control）切换柱状/折线/环图；界面在 1280px 以下自动收起右侧面板，在 820px 以下（含 390px 手机宽度）切换单列流式布局，无横向溢出。")
     t_ui4 = rb.peek_tbl()
     rb.table(
-        f"表{t_ui4} 专业 BI 界面改造点与设计依据对照表",
+        "专业 BI 界面改造点与设计依据对照表",
         ["改造维度", "原界面问题", "迭代 4 方案", "对标依据"],
         [
             ["指标上下文", "无总览指标，用户进页不知经营状况", "顶部 4 卡 KPI 驾驶舱 + 环比 + 口径上下文", "FineBI 损益/零售看板与 Power BI KPI 带规范"],
@@ -653,8 +654,8 @@ def build_chapters_1_4(rb):
         widths_cm=[2.6, 3.8, 5.0, 4.2],
         font_pt=9.3,
     )
-    rb.figure("fig4_ui_dashboard_new.png", "迭代 4 升级后的系统首页驾驶舱实测截图（本地 Python 服务模式）", width_cm=16.0)
-    rb.figure("fig4_ui_result_card_new.png", "迭代 4 归因查询结果卡实测：四级兜底徽章、置信度、口径卡、图表与证据链", width_cm=14.2)
+    rb.figure("docs/figures/fig4_ui_dashboard_new.png", "迭代 4 升级后的系统首页驾驶舱实测截图（本地 Python 服务模式）", max_w_cm=15.2, max_h_cm=15.5)
+    rb.figure("docs/figures/fig4_ui_result_card_new.png", "迭代 4 归因查询结果卡实测：四级兜底徽章、置信度、口径卡、图表与证据链", max_w_cm=14.2, max_h_cm=15.5)
     rb.body(
         "迭代 4 完成后，重新执行 `tests/run_evaluation.py` 全量回归，主测试集 **16/16 全部通过**、24 条金标准执行准确率 **EX 仍为 24/24（100%）**，"
         "并在 Playwright + Edge 无头浏览器中对本地 Python 服务模式与 Pyodide WASM 静态模式分别进行实测：本地模式页面 JS 异常数为 0；"

@@ -64,7 +64,7 @@ def main():
             page.wait_for_timeout(400)
 
             page.screenshot(path=str(SHOTS / "ui_01_home.png"))
-            manifest.append({"file": "ui_01_home.png", "caption": "系统首页与三栏工作台全景（左侧场景与知识库、中间对话区、右侧情景模拟控制台）", "feature": "首页与整体交互布局"})
+            manifest.append({"file": "ui_01_home.png", "caption": "系统首页驾驶舱全景（左侧深靛蓝导航轨，顶部 FineBI 风四卡实时 KPI 指标带与场景卡，右侧情景模拟控制台）", "feature": "首页与整体交互布局"})
 
             page.click('.side-tab[data-tab="dict"]')
             page.wait_for_timeout(300)
@@ -141,6 +141,8 @@ def main():
             page.eval_on_selector("#simPricePct", "el => { el.value = -5; el.dispatchEvent(new Event('input')); }")
             page.click("#simPriceBtn")
             page.wait_for_timeout(900)
+            page.evaluate("""() => { const el = document.getElementById('chatScroll'); if (el) el.scrollTop = Math.max(0, el.scrollHeight - el.clientHeight - 260); }""")
+            page.wait_for_timeout(300)
             page.screenshot(path=str(SHOTS / "ui_11a_scenario_view.png"))
             last_bubble(page, "ui_11b_scenario_bubble.png")
             manifest.append({"file": "ui_11a_scenario_view.png", "caption": "右侧情景模拟控制台：选定日化清洁品类、拖动调价幅度滑块并实时运行敏感性分析", "feature": "交互式情景模拟控制台"})

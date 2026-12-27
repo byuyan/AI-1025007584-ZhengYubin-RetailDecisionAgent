@@ -78,7 +78,7 @@ def main():
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=EDGE, headless=True)
-            ctx = browser.new_context(viewport={"width": 1280, "height": 800}, record_video_dir=str(VID_DIR), record_video_size={"width": 1280, "height": 800})
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, record_video_dir=str(VID_DIR), record_video_size={"width": 1440, "height": 900})
             page = ctx.new_page()
             page.on("dialog", lambda d: d.accept())
             page.goto("http://127.0.0.1:8766/", wait_until="domcontentloaded")
@@ -86,9 +86,9 @@ def main():
             page.wait_for_timeout(600)
 
             # 片头
-            banner(page, "《零售经营数据分析决策智能体》演示 · 郑宇彬 · 数字经济2503 · 本地 Python + SQLite 只读实时运行")
+            banner(page, "《零售经营数据分析决策智能体》迭代终版演示 · 郑宇彬 · 数字经济2503 · 四级兜底 + 证据链可溯")
             page.wait_for_timeout(4500)
-            banner(page, "左侧为场景库 / 指标库 / 数据字典 / 规则，中间为对话区，右侧为情景模拟控制台")
+            banner(page, "顶部为四卡经营 KPI 指标带，左侧深靛蓝导航轨含场景/指标库/字典/规则，右侧为情景模拟控制台")
             page.click('.side-tab[data-tab="dict"]')
             page.wait_for_timeout(2200)
             page.click('.side-tab[data-tab="scenes"]')
@@ -207,7 +207,23 @@ def main():
     subprocess.run([ff, "-y", "-i", str(raw_webm), "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(OUT_MP4)], check=True)
     import shutil
     shutil.copy2(str(OUT_MP4), str(REPO_MP4))
-    print("MP4 saved:", OUT_MP4, "size MB:", round(OUT_MP4.stat().st_size / 1024 / 1024, 2))
+    import json, re as _re
+    probe = subprocess.run([ff, "-i", str(OUT_MP4)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    m = _re.search(r"Duration:\s*(\d+):(\d+):([\d.]+)", probe.stderr or "")
+    dur_sec = 0.0
+    if m:
+        dur_sec = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+    mm, ss = divmod(int(round(dur_sec)), 60)
+    meta = {
+        "file": OUT_MP4.name,
+        "width": 1440, "height": 900,
+        "duration_sec": round(dur_sec, 2),
+        "duration_label": f"约 {mm} 分 {ss} 秒" if mm else f"约 {ss} 秒",
+        "size_mb": round(OUT_MP4.stat().st_size / 1024 / 1024, 2),
+        "codec": "H.264 (libx264, yuv420p, +faststart)",
+    }
+    (ROOT / "docs" / "reports" / "video_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("MP4 saved:", OUT_MP4, "meta:", json.dumps(meta, ensure_ascii=False))
 
 
 if __name__ == "__main__":

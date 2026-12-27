@@ -89,6 +89,7 @@ ax1 = fig.add_axes([0.06, 0.13, 0.26, 0.74])
 ax2 = fig.add_axes([0.405, 0.13, 0.26, 0.74])
 draw_panel(ax1, "治理前：固有风险分布（共 8 项）", "l0", "i0")
 draw_panel(ax2, "系统控制落地后：残余风险分布", "l1", "i1")
+ax2.tick_params(axis="y", labelleft=False)
 
 fig.patches.append(FancyArrowPatch((0.334, 0.50), (0.390, 0.50), arrowstyle="-|>", mutation_scale=24, lw=2.8, color="#2563EB", transform=fig.transFigure))
 
