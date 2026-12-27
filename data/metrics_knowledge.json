@@ -1,0 +1,174 @@
+{
+  "revenue": {
+    "name": "销售收入",
+    "unit": "元",
+    "table": "sales",
+    "sql_tpl": "ROUND(SUM({a}.revenue), 2)",
+    "formula": "销售收入 = Σ 有效订单成交额（SUM(revenue)）",
+    "caliber": "订单口径，默认剔除 is_refund=1 的全额退款单；与财务权责发生制营业收入存在返点/结算口径差",
+    "keywords": [
+      "销售收入",
+      "销售额",
+      "营收",
+      "营业额",
+      "流水",
+      "成交额",
+      "收入"
+    ],
+    "needs_refund": true
+  },
+  "gross_profit": {
+    "name": "毛利",
+    "unit": "元",
+    "table": "sales",
+    "sql_tpl": "ROUND(SUM({a}.revenue - {a}.quantity * {a}.unit_cost), 2)",
+    "formula": "毛利 = Σ（订单成交额 − 数量 × 单位成本）",
+    "caliber": "订单口径，默认剔除全额退款单；未扣期间费用与税费，不等于财务净利润",
+    "keywords": [
+      "毛利",
+      "毛利润"
+    ],
+    "needs_refund": true
+  },
+  "gross_margin": {
+    "name": "毛利率",
+    "unit": "%",
+    "table": "sales",
+    "sql_tpl": "ROUND(SUM({a}.revenue - {a}.quantity * {a}.unit_cost) / NULLIF(SUM({a}.revenue), 0) * 100, 2)",
+    "formula": "毛利率 =（销售收入 − 销售成本）÷ 销售收入 × 100%",
+    "caliber": "先汇总分子分母再相除（加权毛利率），不是对各订单毛利率简单平均",
+    "keywords": [
+      "毛利率"
+    ],
+    "needs_refund": true
+  },
+  "sales_qty": {
+    "name": "销量",
+    "unit": "件",
+    "table": "sales",
+    "sql_tpl": "SUM({a}.quantity)",
+    "formula": "销量 = Σ 有效订单购买件数（SUM(quantity)）",
+    "caliber": "仅统计未全额退款的有效订单件数",
+    "keywords": [
+      "销量",
+      "销售量",
+      "件数",
+      "卖了多少件",
+      "出货件数"
+    ],
+    "needs_refund": true
+  },
+  "order_count": {
+    "name": "订单量",
+    "unit": "单",
+    "table": "sales",
+    "sql_tpl": "COUNT(*)",
+    "formula": "订单量 = 有效订单行数 COUNT(*)",
+    "caliber": "剔除全额退款单后的订单记录条数",
+    "keywords": [
+      "订单量",
+      "订单数",
+      "多少单",
+      "单量",
+      "笔数"
+    ],
+    "needs_refund": true
+  },
+  "avg_order_value": {
+    "name": "客单价",
+    "unit": "元/单",
+    "table": "sales",
+    "sql_tpl": "ROUND(SUM({a}.revenue) / NULLIF(COUNT(*), 0), 2)",
+    "formula": "客单价 = 有效订单销售额 ÷ 有效订单量",
+    "caliber": "按订单行均值口径计算",
+    "keywords": [
+      "客单价",
+      "平均客单",
+      "单均金额"
+    ],
+    "needs_refund": true
+  },
+  "net_profit": {
+    "name": "净利润",
+    "unit": "元",
+    "table": "finance",
+    "sql_tpl": "ROUND(SUM({a}.net_profit), 2)",
+    "formula": "净利润 = 营业收入 − 营业成本 − 运营费用 − 营销费用",
+    "caliber": "财务月度汇总口径（finance 表），已扣渠道返点与期间费用",
+    "keywords": [
+      "净利润",
+      "净利"
+    ],
+    "needs_refund": false
+  },
+  "net_margin": {
+    "name": "净利率",
+    "unit": "%",
+    "table": "finance",
+    "sql_tpl": "ROUND(SUM({a}.net_profit) / NULLIF(SUM({a}.revenue_total), 0) * 100, 2)",
+    "formula": "净利率 = 净利润合计 ÷ 财务营业收入合计 × 100%",
+    "caliber": "财务口径（finance 表）",
+    "keywords": [
+      "净利率"
+    ],
+    "needs_refund": false
+  },
+  "budget_rate": {
+    "name": "预算达成率",
+    "unit": "%",
+    "table": "finance",
+    "sql_tpl": "ROUND(SUM({a}.revenue_total) / NULLIF(SUM({a}.budget_revenue), 0) * 100, 2)",
+    "formula": "预算达成率 = 财务确认营业收入 ÷ 预算收入目标 × 100%",
+    "caliber": "财务口径，大于 100% 表示超额完成预算",
+    "keywords": [
+      "预算达成率",
+      "达成率",
+      "预算完成"
+    ],
+    "needs_refund": false
+  },
+  "stock_amount": {
+    "name": "期末库存金额",
+    "unit": "元",
+    "table": "inventory",
+    "sql_tpl": "ROUND(SUM({a}.stock_amount), 2)",
+    "formula": "期末库存金额 = Σ（月末库存件数 × 平均成本）",
+    "caliber": "时点指标：时间窗未指定单一月份时取窗口内最后一个快照月，严禁跨月直接求和",
+    "keywords": [
+      "库存金额",
+      "库存货值",
+      "库存资金"
+    ],
+    "needs_refund": false
+  },
+  "stock_qty": {
+    "name": "期末库存量",
+    "unit": "件",
+    "table": "inventory",
+    "sql_tpl": "SUM({a}.stock_qty)",
+    "formula": "期末库存量 = Σ 月末库存件数",
+    "caliber": "时点指标：取窗口内最后一个快照月，跨月求和会重复计算库存",
+    "keywords": [
+      "库存量",
+      "库存数量",
+      "库存件数",
+      "还有多少货",
+      "库存多少"
+    ],
+    "needs_refund": false
+  },
+  "turnover_days": {
+    "name": "库存周转天数",
+    "unit": "天",
+    "table": "inventory",
+    "sql_tpl": "ROUND(SUM({a}.stock_qty) * 30.0 / NULLIF(SUM({a}.outbound_qty), 0), 1)",
+    "formula": "库存周转天数 ≈ 期末库存件数 × 30 ÷ 当月出库件数",
+    "caliber": "月化近似口径（按每月 30 天折算），仅取单个快照月，不可跨月累加库存",
+    "keywords": [
+      "库存周转天数",
+      "周转天数",
+      "周转慢"
+    ],
+    "needs_refund": false
+  }
+}

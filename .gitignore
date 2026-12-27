@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Secrets (绝不提交 API Key)
+.env
+.env.*
+*.key
+
+# Logs and temp
+*.log
+logs/
+temp/
+tmp/
+
+# Playwright / build caches
+online_site/
+.pytest_cache/
+
+# Video raw segments
+docs/video_raw/
+docs/*.webm
+docs/reports/page_check/
+
+# Word lock files
+~$*.docx
+
+# OS
+Thumbs.db
+.DS_Store

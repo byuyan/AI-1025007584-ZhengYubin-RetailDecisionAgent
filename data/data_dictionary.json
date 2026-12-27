@@ -1,0 +1,69 @@
+{
+  "sales": {
+    "cn": "销售订单明细表",
+    "grain": "订单行（每笔订单一条记录）",
+    "pk": "order_id",
+    "fields": {
+      "order_id": "订单编号（主键）",
+      "order_date": "下单日期，格式 YYYY-MM-DD",
+      "customer_id": "客户编号（外键，关联 customers.customer_id）",
+      "product_id": "商品编号",
+      "product_name": "商品名称",
+      "category": "商品品类（饮料乳品/休闲食品/粮油调味/日化清洁/母婴用品）",
+      "region": "订单所属大区（华东/华南/华北/西南/华中）",
+      "channel": "销售渠道（线上商城/线下门店/社区团购）",
+      "quantity": "购买件数",
+      "unit_price": "成交单价（元）",
+      "unit_cost": "单位成本（元）",
+      "revenue": "订单成交额（元）= quantity × unit_price",
+      "is_refund": "是否全额退款（1=已退款，0=有效订单；有效经营口径默认过滤 is_refund=0）"
+    }
+  },
+  "customers": {
+    "cn": "客户主数据表",
+    "grain": "客户（每位脱敏客户一条记录）",
+    "pk": "customer_id",
+    "fields": {
+      "customer_id": "客户编号（主键）",
+      "region": "客户归属大区",
+      "city": "客户所在城市（仅到地级市，无具体地址）",
+      "customer_tier": "CRM客户等级（高价值/成长型/普通型/沉睡型）",
+      "channel": "客户主渠道",
+      "signup_date": "注册日期",
+      "age_band": "年龄段区间（脱敏区间值）"
+    }
+  },
+  "inventory": {
+    "cn": "月末库存快照表",
+    "grain": "月度 × 大区 × 单品快照",
+    "pk": "(snapshot_month, product_id, region)",
+    "fields": {
+      "snapshot_month": "快照月份 YYYY-MM",
+      "product_id": "商品编号",
+      "product_name": "商品名称",
+      "category": "商品品类",
+      "region": "仓库所属大区",
+      "stock_qty": "月末库存件数",
+      "avg_cost": "库存平均单位成本（元）",
+      "stock_amount": "月末库存金额（元）= stock_qty × avg_cost",
+      "inbound_qty": "当月入库件数",
+      "outbound_qty": "当月出库件数"
+    }
+  },
+  "finance": {
+    "cn": "月度大区财务汇总表",
+    "grain": "月度 × 大区",
+    "pk": "(month, region)",
+    "fields": {
+      "month": "会计月份 YYYY-MM",
+      "region": "大区",
+      "revenue_total": "财务确认营业收入（元，扣除退款与渠道返点后按权责发生制确认）",
+      "cost_total": "营业成本（元）",
+      "operating_expense": "运营与管理费用（元）",
+      "marketing_expense": "营销费用（元）",
+      "net_profit": "净利润（元）= revenue_total - cost_total - operating_expense - marketing_expense",
+      "budget_revenue": "预算收入目标（元）",
+      "cash_inflow": "经营性现金流入（元）"
+    }
+  }
+}
