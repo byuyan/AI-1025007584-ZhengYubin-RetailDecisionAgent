@@ -31,7 +31,8 @@ def last_bubble(page, fname, open_trace=False):
     page.evaluate("""() => {
         const st = document.createElement('style');
         st.id = '__shot_clean';
-        st.textContent = `.topbar,.notice-bar,.composer-wrap{position:static !important;}
+        st.textContent = `body{height:auto !important;overflow:visible !important;} html{height:auto !important;}
+        .topbar,.notice-bar,.composer-wrap{position:static !important;}
         .layout{height:auto !important;max-height:none !important;}
         .chat-main{height:auto !important;overflow:visible !important;}
         #chatScroll{max-height:none !important;height:auto !important;overflow:visible !important;}`;

@@ -358,3 +358,95 @@ def dispatch_tool(tool_name: str, **kwargs):
     if tool_name not in mapping:
         return {"ok": False, "error": f"未注册工具：{tool_name}"}
     return mapping[tool_name](**kwargs)
+
+
+def _ym_shift(ym: str, delta: int) -> str:
+    y, m = int(ym[:4]), int(ym[5:7])
+    idx = y * 12 + (m - 1) + delta
+    return f"{idx // 12:04d}-{(idx % 12) + 1:02d}"
+
+
+def tool_kpi_overview() -> dict:
+    """首页 BI 驾驶舱 KPI 卡片数据：全部由 SQLite 只读实时汇总得出，带环比与口径上下文。"""
+    own_conn = False
+    conn = get_readonly_connection()
+    try:
+        m0 = conn.execute("SELECT MAX(month) FROM finance").fetchone()[0] or "2026-11"
+        mp = _ym_shift(m0, -1)
+        nx0, nxp = _ym_shift(m0, 1), _ym_shift(mp, 1)
+
+        def one(sql, params=()):
+            return conn.execute(sql, params).fetchone()[0] or 0
+
+        rev0 = float(one("SELECT SUM(revenue_total) FROM finance WHERE month=?", (m0,)))
+        revp = float(one("SELECT SUM(revenue_total) FROM finance WHERE month=?", (mp,)))
+        np0 = float(one("SELECT SUM(net_profit) FROM finance WHERE month=?", (m0,)))
+        npp = float(one("SELECT SUM(net_profit) FROM finance WHERE month=?", (mp,)))
+        ord0 = int(one("SELECT COUNT(DISTINCT order_id) FROM sales WHERE is_refund=0 AND order_date>=? AND order_date<?", (m0 + "-01", nx0 + "-01")))
+        ordp = int(one("SELECT COUNT(DISTINCT order_id) FROM sales WHERE is_refund=0 AND order_date>=? AND order_date<?", (mp + "-01", nxp + "-01")))
+        inv0 = float(one("SELECT SUM(stock_amount) FROM inventory WHERE snapshot_month=?", (m0,)))
+        invp = float(one("SELECT SUM(stock_amount) FROM inventory WHERE snapshot_month=?", (mp,)))
+
+        def pct(cur, prev):
+            return round((cur - prev) / prev * 100, 2) if prev else None
+
+        np_rate = round(np0 / rev0 * 100, 2) if rev0 else 0.0
+        aov0 = round(rev0 / ord0, 2) if ord0 else 0.0  # 订单口径客单价仅作辅助参考，卡片主口径明示
+
+        def dtag(d):
+            if d is None:
+                return "环比基期无数据"
+            arrow = "↑" if d >= 0 else "↓"
+            return f"环比 {arrow} {abs(d):.2f}%"
+
+        cards = [
+            {
+                "key": "revenue",
+                "theme": "primary",
+                "label": "月度确认营业收入",
+                "value": f"{rev0 / 10000:.2f}",
+                "unit": "万元",
+                "delta_pct": pct(rev0, revp),
+                "delta_label": dtag(pct(rev0, revp)),
+                "context": f"{rev0:,.2f} 元 · 账期 {m0}",
+            },
+            {
+                "key": "profit",
+                "theme": "teal",
+                "label": "财务净利润",
+                "value": f"{np0 / 10000:.2f}",
+                "unit": "万元",
+                "delta_pct": pct(np0, npp),
+                "delta_label": dtag(pct(np0, npp)),
+                "context": f"净利率 {np_rate:.2f}% · 财务净利润口径",
+            },
+            {
+                "key": "orders",
+                "theme": "indigo",
+                "label": "有效成交订单量",
+                "value": f"{ord0:,}",
+                "unit": "单",
+                "delta_pct": pct(ord0, ordp),
+                "delta_label": dtag(pct(ord0, ordp)),
+                "context": f"剔除退款单 · 对比 {mp} 整月",
+            },
+            {
+                "key": "stock",
+                "theme": "amber",
+                "label": "月末库存资金占用",
+                "value": f"{inv0 / 10000:.2f}",
+                "unit": "万元",
+                "delta_pct": pct(inv0, invp),
+                "delta_label": dtag(pct(inv0, invp)),
+                "context": f"{m0} 月末快照 · 时点值不累加",
+            },
+        ]
+        return {
+            "ok": True,
+            "month": m0,
+            "prev_month": mp,
+            "cards": cards,
+            "source": "finance / sales / inventory 三表只读实时汇总（PRAGMA query_only=ON）",
+        }
+    finally:
+        conn.close()

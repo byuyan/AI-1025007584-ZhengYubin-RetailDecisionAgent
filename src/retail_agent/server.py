@@ -23,7 +23,7 @@ if str(_SRC_DIR) not in sys.path:
 from retail_agent.config import PROJECT_ROOT, DB_PATH
 from retail_agent.agent import RetailAgent, DISCLAIMER
 from retail_agent.knowledge import METRICS, TABLES, BUSINESS_RULES
-from retail_agent.tools import TOOL_CATALOG
+from retail_agent.tools import TOOL_CATALOG, tool_kpi_overview
 from retail_agent.llm_client import is_llm_available
 
 WEB_DIR = PROJECT_ROOT / "web"
@@ -111,6 +111,8 @@ def make_handler(agent: RetailAgent):
                 })
             elif path == "/api/logs":
                 self._send_json({"logs": agent.read_audit_logs(50)})
+            elif path == "/api/kpi_overview":
+                self._send_json(tool_kpi_overview())
             else:
                 self._serve_static("index.html" if path in ("/", "/index.html") else path)
 

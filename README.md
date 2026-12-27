@@ -139,3 +139,9 @@ python tests/run_evaluation.py
 - 新增可复现对照脚本 `scripts/benchmark_architecture_ab.py`（支持 `--with-llm` 在配置 `LLM_API_KEY` 时追加真实大模型实测；未配置 Key 时如实标注 B 组为文献典型错误模式模拟而非伪造 LLM 分数）。
 - 实测 24 条金标准：A 朴素规则 EX=12.5%（3/24），B 无约束直译模拟 EX=33.33%（8/24），C 本系统混合架构 EX=100%（24/24）；B 组 16 个失败中 15 个为“SQL 可执行但口径算错”的静默错误。
 - 新增课程四大知识单元协同串联图（`fig4_knowledge_integration.png`）与三组对照实验图（`fig4_architecture_ab.png`），报告新增 4.4 节。
+
+
+### 迭代 4：专业 BI 界面重构与口径区间修复
+- 前端 UI 对标 FineBI 蓝紫 KPI 驾驶舱与 Power BI 深靛导航模板全面升级：新增 `/api/kpi_overview` 与 `tool_kpi_overview()`（WASM 同源可用）实时指标带、四级兜底徽章、透明公式置信度进度条、证据链折叠卡、大数字高亮横幅、双栏洞察/建议卡片与渐变圆角柱/环图 Canvas 图表；支持 390px 手机端单列响应式。
+- 财务 SQL 时间过滤统一为左闭右开半开区间（消除非完整月边界倒置区间）。
+- 回归测试 16/16 通过、金标准 EX 24/24 保持 100%；Pyodide WASM 端实测加载约 22 秒、问答与反思自愈接口均正常。

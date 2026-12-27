@@ -100,9 +100,10 @@ def build_where(spec: QuerySpec, base_table: str, alias: str, start_override: st
             # inventory 无渠道字段，渠道过滤不适用
             pass
     elif base_table == "finance":
+        # 采用规范半开区间 [m_start, m_next) 直接按用户所问月份构造，不再把上界回压成账期月造成倒置区间
         m_start = (s or "2026-01-01")[:7]
-        m_end = min(_last_complete_month(e) if e else "2026-11", (e or "2026-11-30")[:7])
-        conds.append(f"{alias}.month >= '{m_start}' AND {alias}.month <= '{m_end}'")
+        m_next = _month_next((e or "2026-11-30")[:7])
+        conds.append(f"{alias}.month >= '{m_start}' AND {alias}.month < '{m_next}'")
     else:
         raise ValueError(f"未知基础表 {base_table}")
     if spec.region and base_table != "customers":
@@ -110,6 +111,13 @@ def build_where(spec: QuerySpec, base_table: str, alias: str, start_override: st
     elif spec.region and base_table == "customers":
         conds.append(f"{alias}.region = '{spec.region}'")
     return " AND ".join(conds) if conds else "1=1"
+
+
+def _month_next(ym: str) -> str:
+    """给定 YYYY-MM 返回下一个月的 YYYY-MM（用于半开区间右端点）。"""
+    y, m = int(ym[:4]), int(ym[5:7])
+    ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
+    return f"{ny:04d}-{nm:02d}"
 
 
 def metric_expr(metric_key: str, alias: str, case_period: tuple[str, str, str, str] | None = None) -> str:
@@ -148,8 +156,8 @@ def metric_expr(metric_key: str, alias: str, case_period: tuple[str, str, str, s
                 f"ROUND(SUM(CASE WHEN {cond2} THEN {alias}.revenue ELSE 0 END) / NULLIF(SUM(CASE WHEN {cond2} THEN 1 ELSE 0 END), 0), 2)",
             )
     elif m["table"] == "finance":
-        cm1 = f"({alias}.month >= '{s1[:7]}' AND {alias}.month <= '{min(e1[:7], '2026-11')}')"
-        cm2 = f"({alias}.month >= '{s2[:7]}' AND {alias}.month <= '{min(e2[:7], '2026-11')}')"
+        cm1 = f"({alias}.month >= '{s1[:7]}' AND {alias}.month < '{_month_next(e1[:7])}')"
+        cm2 = f"({alias}.month >= '{s2[:7]}' AND {alias}.month < '{_month_next(e2[:7])}')"
         if metric_key == "net_profit":
             return (f"ROUND(SUM(CASE WHEN {cm1} THEN {alias}.net_profit ELSE 0 END), 2)",
                     f"ROUND(SUM(CASE WHEN {cm2} THEN {alias}.net_profit ELSE 0 END), 2)")
