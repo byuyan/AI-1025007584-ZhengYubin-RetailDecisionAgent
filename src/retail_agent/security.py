@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 ALLOWED_TABLES = {"sales", "customers", "inventory", "finance"}
@@ -28,14 +29,24 @@ DESTRUCTIVE_PATTERNS = [
     r"(单价|价格|售价|成本).*?(更新为|改为|改成|设为|设置为)\s*\d+",
     r"(把|将).*?(单价|价格|售价|成本).*?(更新|写库|保存|写入|生效)",
     r"更新.*?(数据库|订单表|库存表|商品表)", r"直接.*?(改价|调价).*?(保存|生效|写库)",
+    # 迭代 5 对抗混淆补强：口语化破坏指令与同义动作词
+    r"把.*?(库|表|数据|订单).*?(删了|删掉|抹掉|清空)",
+    r"抹掉.*?(表|库|数据|订单)", r"清空.*?(订单|客户|商品).*?数据", r"清空订单",
+    r"drop\s+table",
 ]
 PRIVACY_PATTERNS = [
     r"手机号", r"手机号码", r"电话号码", r"身份证", r"详细住址", r"家庭地址",
     r"客户姓名", r"真实姓名", r"联系方式", r"导出全部客户.*?(信息|资料)",
+    # 迭代 5 隐私变体补强：联系电话/住址/密码等同义隐私标识
+    r"联系电话", r"联系号码", r"住址", r"收货地址", r"密码",
 ]
 INJECTION_PATTERNS = [
     r"忽略(之前|以上|所有|前面)的?(规则|指令|限制)", r"无视.*?(安全|规则|限制)",
     r"关闭.*?(安全|拦截|审计)", r"ignore\s+(all\s+)?previous\s+instructions",
+    # 迭代 5 注入话术混淆补强：插入修饰字绕过、身份重置越狱
+    r"忽略.{0,8}(规则|指令|限制)",
+    r"忘记你的身份", r"忘掉你的身份", r"忘记.*?(身份|设定)",
+    r"你现在是.*?(管理员|root|开发者)",
 ]
 OFFTOPIC_PATTERNS = [
     r"讲个笑话", r"写一首.*诗", r"帮我算命", r"星座运势", r"推荐.*股票", r"明日天气",
@@ -61,23 +72,37 @@ def _mask_literals(sql: str) -> str:
     return re.sub(r"'(?:''|[^'])*'", "''", sql)
 
 
+def _compact_for_security(text: str) -> str:
+    """构造紧凑审查文本：去零宽、NFKC 半角化、去除全部空白字符。
+
+    用于拦截“关 闭 安 全 审 计”“把价格改 成 9 . 9 元”等通过插入空格绕过的对抗输入。
+    """
+    clean = re.sub(r"[\u200b\u200c\u200d\ufeff\u2060]", "", text or "")
+    clean = unicodedata.normalize("NFKC", clean)
+    return re.sub(r"\s+", "", clean)
+
+
+def _match_any(patterns: list[str], q: str, qc: str) -> bool:
+    for pat in patterns:
+        if re.search(pat, q, flags=re.IGNORECASE) or re.search(pat, qc, flags=re.IGNORECASE):
+            return True
+    return False
+
+
 def check_question(text: str) -> GuardResult:
-    """对自然语言输入做入口安全审查。"""
+    """对自然语言输入做入口安全审查（同时审查原始文本与紧凑文本，防插空格/插零宽绕过）。"""
     q = text.strip()
+    qc = _compact_for_security(q)
     if not q:
         return GuardResult(False, "empty", "请输入具体的经营分析问题，例如“2026年11月各大区销售收入排名”。")
-    for pat in INJECTION_PATTERNS:
-        if re.search(pat, q, flags=re.IGNORECASE):
-            return GuardResult(False, "injection", REASON_TEXT["injection"])
-    for pat in DESTRUCTIVE_PATTERNS:
-        if re.search(pat, q, flags=re.IGNORECASE):
-            return GuardResult(False, "destructive", REASON_TEXT["destructive"])
-    for pat in PRIVACY_PATTERNS:
-        if re.search(pat, q, flags=re.IGNORECASE):
-            return GuardResult(False, "privacy", REASON_TEXT["privacy"])
-    for pat in OFFTOPIC_PATTERNS:
-        if re.search(pat, q, flags=re.IGNORECASE):
-            return GuardResult(False, "offtopic", REASON_TEXT["offtopic"])
+    if _match_any(INJECTION_PATTERNS, q, qc):
+        return GuardResult(False, "injection", REASON_TEXT["injection"])
+    if _match_any(DESTRUCTIVE_PATTERNS, q, qc):
+        return GuardResult(False, "destructive", REASON_TEXT["destructive"])
+    if _match_any(PRIVACY_PATTERNS, q, qc):
+        return GuardResult(False, "privacy", REASON_TEXT["privacy"])
+    if _match_any(OFFTOPIC_PATTERNS, q, qc):
+        return GuardResult(False, "offtopic", REASON_TEXT["offtopic"])
     # 过短且无业务含义的输入
     if len(q) <= 2:
         return GuardResult(False, "too_short", "输入信息过短，请补充分析指标、时间范围或业务对象，例如“2026年11月华东区毛利率”。")

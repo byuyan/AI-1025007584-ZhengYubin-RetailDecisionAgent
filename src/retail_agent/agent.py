@@ -20,6 +20,7 @@ from .config import (
 )
 from .database import get_readonly_connection
 from .security import check_question, audit_sql
+from .text_normalize import normalize_query_text
 from .knowledge import METRICS, BUSINESS_RULES, TABLES
 from .ml_models import IntentClassifier
 from .parser import extract_slots, merge_with_memory, detect_metric
@@ -131,26 +132,35 @@ class RetailAgent:
         trace: list[dict] = []
         reflections: list[dict] = []
 
-        # 0. 若上一轮正在澄清追问，先合并上下文再做入口安全审查（避免“毛利”这类 2 字回答被误判为无意义输入）
+        # 0a. 输入规范化与容错预处理（NFKC、零宽清除、业务错字与口语短语映射），原文保留于审计日志
+        working_msg, norm_changes = normalize_query_text(message)
+        if norm_changes:
+            trace.append({"step": "输入规范化与容错预处理", "status": "pass", "detail": "；".join(norm_changes)[:220]})
+
+        # 0b. 若上一轮正在澄清追问，先合并上下文再做入口安全审查（避免“毛利”这类 2 字回答被误判为无意义输入）
         merged_from_clarify = False
-        effective_text = message
-        if session_id in self.pending_questions and len(message) <= 24:
-            eff_candidate = f"{self.pending_questions[session_id]} {message}"
+        effective_text = working_msg
+        if session_id in self.pending_questions and len(working_msg) <= 24:
+            eff_candidate = f"{self.pending_questions[session_id]} {working_msg}"
             cand_spec = extract_slots(eff_candidate, self.ml_classifier)
-            if not cand_spec.need_clarify or ("利润" not in message):
+            if not cand_spec.need_clarify or ("利润" not in working_msg):
                 effective_text = eff_candidate
                 merged_from_clarify = True
-                trace.append({"step": "多轮澄清上下文合并", "status": "pass", "detail": f"将您的补充“{message}”与原问题合并理解：{effective_text}"})
+                trace.append({"step": "多轮澄清上下文合并", "status": "pass", "detail": f"将您的补充“{working_msg}”与原问题合并理解：{effective_text}"})
 
-        # 1. 感知 + 入口安全审查（合并后的完整问题一并审查，防止短追问注入绕过）
+        # 1. 双文本入口安全审查：先审合并后的完整问题（含长度检查），再对原文补审安全类风险（忽略原文过短误报，兼容“毛利”等短澄清回复）
         guard = check_question(effective_text)
+        if guard.allowed:
+            raw_guard = check_question(message)
+            if not raw_guard.allowed and raw_guard.category in ("injection", "destructive", "privacy", "offtopic"):
+                guard = raw_guard
         if not guard.allowed:
             trace.append({"step": "感知与输入安全审查", "status": "refuse", "detail": f"类别：{guard.category}；{guard.reason}"})
             self._log_audit({"session": session_id, "question": message[:200], "action": "refuse", "category": guard.category})
             return self._base_resp(status="refuse", answer=guard.reason, trace=trace, t0=t0, mode=mode)
 
         # 2. 指标口径解释类直接走知识检索工具（无需 SQL 时也能解释）
-        if not merged_from_clarify and re.search(r"怎么算|计算公式|是什么意思|什么区别|为什么.*不一样|和.*区别|解释一下.*口径|解释.*指标|口径是什么", message) and re.search(r"毛利|净利|收入|库存|周转|客单价|预算", message):
+        if not merged_from_clarify and re.search(r"怎么算|计算公式|是什么意思|什么区别|为什么.*不一样|和.*区别|解释一下.*口径|解释.*指标|口径是什么", working_msg) and re.search(r"毛利|净利|收入|库存|周转|客单价|预算", message):
             mkey, _ = detect_metric(message)
             tr = tools.tool_explain_metric(message, mkey)
             trace.append({"step": "RAG 口径知识检索", "status": "pass", "detail": f"命中 {len(tr['docs'])} 篇指标知识文档"})
@@ -181,7 +191,7 @@ class RetailAgent:
 
         # 4. 模糊/缺失条件主动澄清（不猜测）
         if spec.need_clarify:
-            self.pending_questions[session_id] = spec.raw_text if effective_text == message else effective_text
+            self.pending_questions[session_id] = spec.raw_text if effective_text == working_msg else effective_text
             trace.append({"step": "澄清决策", "status": "clarify", "detail": spec.clarify_reason})
             self._log_audit({"session": session_id, "question": message[:200], "action": "clarify", "reason": spec.clarify_reason[:120]})
             ans = f"**我需要先向您确认一下，以免猜错口径：**\n\n{spec.clarify_reason}\n\n您可以点击下方快捷按钮继续："

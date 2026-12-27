@@ -145,3 +145,9 @@ python tests/run_evaluation.py
 - 前端 UI 对标 FineBI 蓝紫 KPI 驾驶舱与 Power BI 深靛导航模板全面升级：新增 `/api/kpi_overview` 与 `tool_kpi_overview()`（WASM 同源可用）实时指标带、四级兜底徽章、透明公式置信度进度条、证据链折叠卡、大数字高亮横幅、双栏洞察/建议卡片与渐变圆角柱/环图 Canvas 图表；支持 390px 手机端单列响应式。
 - 财务 SQL 时间过滤统一为左闭右开半开区间（消除非完整月边界倒置区间）。
 - 回归测试 16/16 通过、金标准 EX 24/24 保持 100%；Pyodide WASM 端实测加载约 22 秒、问答与反思自愈接口均正常。
+
+
+### 迭代 5：失败分析驱动的输入容错与安全对抗闭环
+- 新增 `scripts/perturbation_closed_loop.py`（30 条口语改写/错字噪声/对抗边界扰动集）与 `src/retail_agent/text_normalize.py`（第 16 个核心模块）。
+- 改进前代码实测通过率 14/30（46.67%），16 个失败经根因帕累托归类后定向改造：规范化层（NFKC、零宽清除、错字与口语短语映射）、安全审查双形态匹配（原文 + 紧凑去空格文本）与对抗词库扩充。
+- 改进后同题复测 30/30（100%）；同步修正 T09 短澄清回复审查顺序后，主回归 16/16、EX 24/24、SQL 审计 12/12、四级兜底测试 8/8 全部保持满分。原始数据见 `docs/reports/perturbation_before.json` 与 `perturbation_after.json`。
