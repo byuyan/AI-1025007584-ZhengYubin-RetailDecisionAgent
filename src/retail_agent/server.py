@@ -107,6 +107,7 @@ def make_handler(agent: RetailAgent):
                     "tools": TOOL_CATALOG, "metrics": METRICS, "tables": TABLES,
                     "business_rules": BUSINESS_RULES, "quick_scenarios": QUICK_SCENARIOS,
                     "ml_info": agent.ml_classifier.train_info, "llm_configured": is_llm_available(),
+                    "skills": agent.skill_registry.catalog_for_api(),
                     "disclaimer": DISCLAIMER,
                 })
             elif path == "/api/logs":

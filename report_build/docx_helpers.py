@@ -512,6 +512,7 @@ class ReportBuilder:
             lines = lines[:max_lines] + [f"# ……（完整代码见仓库对应文件，共 {len(code_text.splitlines())} 行）……"]
         text = "\n".join(lines)
         p = self.doc.add_paragraph(style="Normal")
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         p.paragraph_format.first_line_indent = Cm(0)
         p.paragraph_format.left_indent = Cm(0.3)
         p.paragraph_format.right_indent = Cm(0.3)

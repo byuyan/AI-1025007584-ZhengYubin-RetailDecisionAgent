@@ -304,7 +304,7 @@ def build_chapters_1_4(rb):
     from pathlib import Path as _P
     _mod_cnt = len(list((_P(__file__).resolve().parent.parent / "src" / "retail_agent").glob("*.py")))
     rb.body(
-        f"为了降低模块耦合度，核心代码拆分为 {_mod_cnt} 个 Python 模块，模块之间通过明确的数据结构传递信息，而不是相互读取全局变量。核心入口 `RetailAgent.chat(message, session_id, mode)` 返回一个标准化字典对象，"
+        f"为了降低模块耦合度，核心代码拆分为 {_mod_cnt} 个 Python 源文件（含 __init__.py 包入口与 16 个业务功能模块，本轮新增 skills.py 技能包引擎），模块之间通过明确的数据结构传递信息，而不是相互读取全局变量。核心入口 `RetailAgent.chat(message, session_id, mode)` 返回一个标准化字典对象，"
         "前端只根据字典字段渲染界面，不反向修改后端状态。各主要模块的输入输出契约见表" + f"{rb.peek_tbl()}。"
     )
     rb.table(
@@ -322,6 +322,7 @@ def build_chapters_1_4(rb):
             ["agent.py", "六环节主控编排与反思重试", "用户问题、会话 ID、运行模式", "含 answer、sql、caliber、rows、chart、suggestions、trace 的响应字典"],
             ["server.py", "本地 HTTP API 与静态页面服务", "POST JSON（chat/scenario/reset）或 GET 请求", "JSON 响应（含 CORS 友好头）或静态 HTML/CSS/JS 文件"],
             ["value_model.py", "人工取数耗时与业务价值测算", "负荷情景参数、月营收中位数", "月度节约工时、节约率与年化工时成本字典"],
+            ["skills.py", "SKILL.md 技能包注册、三级加载与路由", "用户问题、技能元数据目录与标准响应字典", "active_skills、skill_invocation（加载文件/工具/上下文节省）与 trace 步骤"],
         ],
         widths_cm=[2.7, 3.4, 4.3, 5.6],
         font_pt=9.5,
@@ -636,9 +637,9 @@ def build_chapters_1_4(rb):
     )
     rb.h3("4.5.1 布局信息架构与视觉规范设计")
     rb.bullet("**顶部细白导航与低噪合规条**：将原先深蓝大顶栏改为白色毛玻璃质感顶栏，左侧蓝紫渐变品牌图标与主标题，右侧依次排布绿色状态徽章（`engineBadge`）、运行模式选择器、审计日志与重置按钮；合规提示压缩为带琥珀色指示点的细低饱和灰蓝提示条，既保证“AI 生成，仅供参考”全程可见又不抢占视觉焦点。")
-    rb.bullet("**深靛蓝左侧导航轨（参考 Power BI 报告页导航）**：左侧 248px 深靛蓝 `#0F172A` 导航卡片内置四个带图标的页签按钮（激活态为蓝紫渐变高亮），下方内嵌浅灰白 `#F8FAFC` 内容容器展示场景演示、指标口径库、数据字典与业务安全规则，兼顾了深色专业导航的气质与字段字典的长文本可读性。")
+    rb.bullet("**深靛蓝左侧导航轨（参考 Power BI 报告页导航）**：左侧 248px 深靛蓝 `#0F172A` 导航卡片内置五个带图标的页签按钮（场景演示、指标口径库、数据字典、业务与安全规则，以及终版新增的「技能包 Skills」，激活态为蓝紫渐变高亮），下方内嵌浅灰白 `#F8FAFC` 内容容器，兼顾了深色专业导航的气质与字段字典、技能包原文的长文本可读性。")
     rb.bullet("**FineBI 风四卡经营指标带（`#kpiStrip`）**：主对话区顶部新增四张实时指标卡——首卡“月度确认营业收入”采用 FineBI 标志性蓝紫渐变深卡，其余三卡（财务净利润、有效成交订单量、月末库存资金占用）为顶部色条白卡；每张卡展示大字号主值、环比涨跌箭头与业务口径上下文，全部由 `/api/kpi_overview` 或 WASM 内 `tool_kpi_overview()` 实时查询 SQLite 得出。例如最新完整月 2026-11 财务确认收入 23.02 万元（精确值 230,154.40 元，环比 +13.51%）、净利润 3.57 万元（净利率 15.50%）、有效订单 1,911 单（剔除全额退款，环比 +17.89%）、月末库存资金占用 109.00 万元（时点快照不累加，环比 -0.74%）。")
-    rb.bullet("**结果气泡的证据链与视觉降噪**：每张结果卡顶部以彩色胶囊并列展示执行状态（完成/澄清/拒答/边界）与四级兜底等级（P0–P3），并配细进度条展示透明公式计算的置信度；单行数值结果额外渲染大数字高亮横幅（`kpi-callout`）；口径依据卡、深色只读 SQL 块（带一键复制）、右对齐千分位数字表格、可视化图表、双栏“数据洞察 / 可行动决策建议”卡片依次排布；下方附可折叠的“证据链与数据溯源”区（聚合口径来源、RAG 检索得分、SQL 安全审计、自检结果与反思记录），执行轨迹默认折叠但一键可展开，解决了早期版本信息堆叠过长的问题。")
+    rb.bullet("**结果气泡的证据链与视觉降噪**：每张结果卡顶部以彩色胶囊并列展示执行状态（完成/澄清/拒答/边界）、四级兜底等级（P0–P3）与紫色「🧩 技能」技能包徽章（标明本次主加载的 SKILL.md 技能中文名，鼠标悬浮可见全部激活技能与 SKILL.md 文件路径），并配细进度条展示透明公式计算的置信度；单行数值结果额外渲染大数字高亮横幅（`kpi-callout`）；口径依据卡、深色只读 SQL 块（带一键复制）、右对齐千分位数字表格、可视化图表、双栏“数据洞察 / 可行动决策建议”卡片依次排布；下方附可折叠的“证据链与数据溯源”区（聚合口径来源、RAG 检索得分、SQL 安全审计、自检结果与反思记录），执行轨迹默认折叠但一键可展开，解决了早期版本信息堆叠过长的问题。")
     rb.bullet("**图表美学与多端响应式**：使用原生 Canvas 2D 重绘四类图表——蓝绿纵向渐变圆角柱（单序列自动标注顶部数值）、带浅蓝渐变填充区的折线（第二序列自动切换虚线用于预测对比）、带中心总计的内孔环形图（展示百分比）、双环晕染散点图，并采用分段控件（Segmented Control）切换柱状/折线/环图；界面在 1280px 以下自动收起右侧面板，在 820px 以下（含 390px 手机宽度）切换单列流式布局，无横向溢出。")
     t_ui4 = rb.peek_tbl()
     rb.table(
@@ -661,4 +662,95 @@ def build_chapters_1_4(rb):
         "并在 Playwright + Edge 无头浏览器中对本地 Python 服务模式与 Pyodide WASM 静态模式分别进行实测：本地模式页面 JS 异常数为 0；"
         "WASM 模式完成引擎与本地数据库装载约 22 秒（徽章实时显示分阶段加载进度），实测归因问答返回“日化清洁下降 58.46%”、顶部 KPI 卡正常渲染、"
         "故障注入反思接口经 `enrich_response` 包装后正确返回 `P2` 反思自愈等级与 5 条证据项。同时为修复跨月边界问题，本轮将财务区间条件统一改为左闭右开区间（如 `month >= '2026-12' AND month < '2027-01'`），消除了非完整月边界出现倒置区间的隐患。"
+    )
+
+    rb.h2("4.6 Skill 技能包体系与渐进式披露机制（终版重点补强）")
+    rb.body(
+        "按课程老师强调的“智能体要体现 Skill 的存在”，终版在原有工具函数（Tool）和提示词模板（Prompt）之外，新增了业界标准的 Agent Skills 技能包层。"
+        "Skill 不是把提示词换个文件名存放的静态文档，而是**同时被 Git 仓库追踪、被后端 Python 运行时真实读取解析、被浏览器 WASM 端同源加载、并在用户界面上可见可验**的业务能力封装单元。"
+        "为避免评审时产生“Skill、Tool、Prompt 是不是一回事”的混淆，本系统对三者职责做了严格解耦，对照关系见表" + f"{rb.peek_tbl()}。"
+    )
+    rb.table(
+        "Skill、Tool、Prompt 与知识库（RAG）四层职责对照",
+        ["对比维度", "Skill 技能包（怎么做）", "Tool 原子工具（用什么做）", "Prompt 模板（怎么提示）", "RAG 知识库（事实与口径）"],
+        [
+            ["核心职责", "定义某类业务任务的标准操作流程 SOP、工具调用顺序、边界与自检规范", "执行确定性的数据查询或数学计算并返回数值", "为大模型模式提供角色设定、SQL 约束或反思指令文本", "提供数据字典字段释义、指标公式定义与业务规则原文"],
+            ["物理载体", "skills/<kebab-name>/SKILL.md（YAML 头 + 6 节正文）+ references 附件", "Python 函数（tools.py 中 TOOL_CATALOG 注册 10 个工具）", "prompts/ 目录下 3 个 .txt 纯文本文件", "data/kb_documents.json、metrics_knowledge.json"],
+            ["加载时机", "三级渐进式披露：L1 常驻目录 → L2 命中才读正文 → L3 疑难才读附件", "由智能体在执行阶段按 SOP 声明的 allowed-tools 调用", "load_skill() 校验存在性，大模型模式下按需注入", "BM25 检索按问题相似度 Top-k 召回"],
+            ["仓库实例", "nl2sql-attribution、security-boundary-guard 等 8 个技能包", "query_database、simulate_price、forecast_demand 等", "system_prompt.txt、nl2sql_prompt.txt、reflection_prompt.txt", "12 项指标口径、4 表字段字典、6 条业务规则"],
+        ],
+        widths_cm=[2.2, 3.8, 3.4, 3.4, 3.2],
+        font_pt=9.0,
+    )
+    rb.body(
+        "标准 SKILL.md 文件格式严格遵循 Agent Skills 开放规范：文件名固定为全大写 `SKILL.md`，所在目录采用 kebab-case（小写字母与连字符）命名；"
+        "文件首部是由 `---` 分隔的 YAML frontmatter 元数据块，包含必填字段 `name`（必须与目录名一致）和 `description`（写清适用触发条件与不适用边界），"
+        "以及 `version`、`allowed-tools`（声明允许调用的工具白名单）、`prompts`（声明关联的提示词模板文件）、`category`、`core-function`、`triggers` 共 8 个扁平键值字段；"
+        "正文统一划分为“适用场景与触发条件、绑定工具与输入输出契约、标准操作流程 SOP、安全与拒答边界红线、关联提示词模板、输出规范与自检清单”6 个固定章节，"
+        "保证任何支持 Agent Skills 规范的工具或评审人打开文件即可读懂其触发条件与执行规程（两份核心 SKILL.md 全文见附录 B.4 与 B.5）。"
+    )
+
+    rb.h3("4.6.1 八个业务技能包与课程核心能力的映射")
+    rb.body(
+        "围绕课程选题四要求的五项核心功能（自然语言问数与澄清、数据字典与口径解释、结果自我校验、图表生成与洞察、决策建议与情景模拟）以及必须考查的安全拒答边界，"
+        "本系统将分散的智能体能力重组为 8 个职责边界清晰的业务技能包。每个技能包只声明完成该业务所需的最小工具集合（最小权限原则），映射关系见表" + f"{rb.peek_tbl()}。"
+    )
+    rb.table(
+        "八个标准 SKILL.md 技能包与绑定工具、对应课程能力映射表",
+        ["技能标识（目录名）", "中文名称", "绑定工具（allowed-tools）", "覆盖课程能力"],
+        [
+            ["nl2sql-attribution", "经营问数与归因分析", "query_database, retrieve_knowledge, verify_result", "核心功能一（问数与澄清）、功能四（归因洞察）"],
+            ["metric-caliber-qa", "指标口径解释与跨表差异辨析", "explain_metric, retrieve_knowledge", "核心功能二（数据字典与口径解释、跨表差异实测）"],
+            ["sql-verify-reflection", "SQL 安全审计与反思自愈", "query_database, verify_result", "核心功能三（结果自我校验与反思修正）"],
+            ["chart-insight-report", "图表选型与经营洞察表达", "retrieve_knowledge", "核心功能四（图表自动生成与洞察摘要）"],
+            ["scenario-simulation", "调价与补货情景模拟", "simulate_price, simulate_replenishment", "核心功能五（决策建议与敏感性情景模拟）"],
+            ["forecast-anomaly", "营收趋势预测与稳健异常检测", "forecast_demand, detect_anomalies", "扩展能力（季节线性预测回测与 MAD 异常预警）"],
+            ["customer-segmentation", "客户 RFM 价值分群", "segment_customers, retrieve_knowledge", "扩展能力（K-means++ 客户分层与运营建议）"],
+            ["security-boundary-guard", "安全边界审查与拒答守门", "query_database, retrieve_knowledge", "安全验收硬项（删表注入、改价越权、隐私导出拒答）"],
+        ],
+        widths_cm=[3.8, 3.2, 4.8, 4.2],
+        font_pt=8.8,
+    )
+    rb.figure("docs/figures/fig3_skill_progressive.png", "Agent Skills 标准技能包三级渐进式披露机制与 Skill/Tool/Prompt 分层架构图", max_w_cm=15.2, max_h_cm=14.8)
+
+    rb.h3("4.6.2 渐进式披露加载引擎、安全沙箱与实测数据")
+    rb.body(
+        "为让技能包在 Python 本地环境和无 PyYAML 依赖的浏览器 Pyodide WASM 环境中都能**同源真实运行**，本项目在 `src/retail_agent/skills.py` 中实现了纯标准库 frontmatter 解析器 `parse_frontmatter()` 与 `SkillRegistry` 注册表类（不引入第三方依赖），"
+        "并将三级渐进式披露（Progressive Disclosure）机制落地为具体的磁盘读取行为："
+    )
+    rb.bullet("**L1 元数据目录层（`catalog_prompt()`）**：只拼接 8 个技能的 `name`、`description` 和 `triggers` 摘要，用于路由判断与前端轻量目录展示。实测 L1 目录总长度为 **1,027 字符**，而 8 份 `SKILL.md` 完整文件合计 **13,504 字符**——L1 仅占全量的 **7.6%**（节省 92.4% 的常驻上下文开销）。")
+    rb.bullet("**L2 技能正文按需加载（`load_skill(name)`）**：只有在路由函数 `route()` 根据执行结果状态（澄清/拒答/兜底/反思）、问题语义关键词或图表特征判定命中某技能后，才从磁盘读取该技能的完整正文与 SOP 章节，并同步核验其 frontmatter 声明的 `prompts/*.txt` 提示词模板文件确实存在且可读；未命中的技能正文不进入本次上下文。")
+    rb.bullet("**L3 深层参考附件按需读取（`load_reference()`）**：对跨表口径对齐、12 项指标速查等深层规则，单独存放在 `skills/*/references/` 目录下，仅当 SOP 执行需要时按需读取。该函数内置路径安全沙箱：拒绝包含 `..`、绝对路径或解析后越出本技能目录的相对路径，专项测试中 **4 种 `../` 路径穿越攻击载荷全部拦截（100%）**。")
+    rb.body(
+        "在单次典型经营归因问数（“上季度华东区哪类产品毛利下滑最快？”）中，系统主加载 `nl2sql-attribution` 并协同激活 `chart-insight-report` 共 2 个技能，同时按需读取 1 份指标口径速查附件，"
+        "实测 L1+L2+L3 本次总加载量为 **5,346 字符**，相比全量拼接 8 份技能文件的 13,504 字符**节省 60.4% 上下文**。"
+        "路由层同时覆盖 5 种真实执行状态：`completed`（正常完成）、`awaiting_clarification`（主动澄清）、`blocked_by_policy`（安全拒答）、`manual_fallback`（超账期人工兜底）与 `completed_after_reflection`（反思自愈后完成）。"
+    )
+    from pathlib import Path as _P6
+    import json as _j6
+    _root6 = _P6(__file__).resolve().parent.parent
+    _sk_sum = _j6.loads((_root6 / "docs" / "reports" / "skill_tests.json").read_text(encoding="utf-8"))["summary"]
+    rb.body(
+        f"**专项测试实证**：新增独立测试脚本 `tests/test_skills.py` 并将结果落盘 `docs/reports/skill_tests.json`。测试结论："
+        f"① 8 份 `SKILL.md` 规范合规率 **{_sk_sum['spec_pass_count']}/{_sk_sum['spec_total']}**（目录名与 name 一致、8 个 frontmatter 键齐全、6 节正文齐全、声明的 prompts 与 references 文件真实存在）；"
+        f"② L1 目录隔离、L2 单技能加载隔离正确，4 种路径穿越载荷 100% 拦截；"
+        f"③ 端到端测试 **{_sk_sum['e2e_pass_count']}/{_sk_sum['e2e_total']} 通过**（包含全部 16 条原始功能测试用例 + 口径解释、滑块情景模拟与显式画图请求补充用例），"
+        f"并实现了 **8/8 个技能全部作为主技能（primary_skill）被真实命中**（不是只在协同列表中陪跑），同时覆盖上述全部 5 种执行状态。"
+        "新增技能层后同步重跑全量回归 `tests/run_evaluation.py`，24 条金标准 EX 仍为 24/24（100%）、16 条主测试 16/16、SQL 安全审计 12/12、反思消融 4/4，核心业务指标准确率零退化。"
+    )
+
+    rb.h3("4.6.3 前端可视化、公网 WASM 同源加载与多源加速改进")
+    rb.body(
+        "为了让老师不阅读代码也能在界面上一眼看到 Skill 的存在与真实调用过程，终版在 UI 与公网部署链路上做了三重显性化设计："
+        "第一，左侧深靛蓝导航轨新增第 5 个页签“🧩 技能包 Skills”（界面实证截图见第 8 章 8.1 节的技能包面板图 `ui_16_skill_panel.png`），"
+        "展示全部 8 张技能卡片、中文名称、SKILL.md 仓库相对路径、适用描述与绑定工具标签，点击“展开查看 SKILL.md 全文”可在深色代码框中阅读与仓库文件一字不差的 Markdown 原文（经 `/api/meta` 或 WASM 内 `SkillRegistry.catalog_for_api()` 从磁盘实时读取，不是前端写死文本）。"
+        "第二，每张 AI 结果气泡顶部新增紫色“🧩 技能：xxx”胶囊徽章（见 4.5 节与 8.2 节归因截图），并执行轨迹新增“Skill 技能包路由与渐进式加载”步骤，逐步打印本次实际读取的 `skills/xxx/SKILL.md` 相对路径与上下文节省百分比。"
+        "第三，公网在线版将 8 份 `SKILL.md` 与 2 份 references 附件（连同 Python 源码、提示词模板与只读数据库共 32 个文件）全部写入 `pyodide_manifest.json`，启动时逐个写入浏览器内存文件系统 `/home/pyodide/retail/skills/...`，由同一套 `skills.py` 在 WASM 内真实执行文件读取。"
+    )
+    rb.body(
+        "在公网工程验证过程中还发现并修复了两个真实的上线隐患：其一，早期单文件发布器无法识别代码中通过变量拼接的 `pyodide_pkg/` 动态子路径，导致部分源码与 `SKILL.md` 未上传（HTTP 404），"
+        "终版改用整目录上传部署 `online_site`，并对线上 `SKILL.md`、references、提示词和 `skills.py` 逐个发起 HTTP 请求确认全部返回 200 且字节数一致；"
+        "其二，Pyodide 运行时主二进制（约 9.62 MB 的 `pyodide.asm.wasm`）从单一 jsDelivr 线路下载曾出现连接挂起，终版将 `web/app.js` 的 Pyodide 加载改为 **Cloudflare 线路（testingcf.jsdelivr.net）→ jsDelivr 主站 → Fastly 线路**的有序自动切换，"
+        "脚本加载设 12 秒超时、内核初始化设 30 秒超时自动降级下一线路。实测 Cloudflare 线路 2.5 秒即可下完运行时主程序，修复后在公网链接无头 Edge 浏览器中实测顶部徽章正常变为“在线智能体已就绪（WASM 内真跑 Python + SQLite）”，"
+        "左侧显示 8 张技能卡，提问返回紫色“技能：经营问数与归因分析”徽章，执行轨迹明确打印在浏览器 WASM 内读取 `skills/nl2sql-attribution/SKILL.md` 与 `skills/chart-insight-report/SKILL.md` 的记录（实证截图见 8.5 节公网在线图）。"
     )

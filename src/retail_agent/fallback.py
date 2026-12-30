@@ -126,4 +126,6 @@ def enrich_response(resp: dict) -> dict:
     resp["confidence"] = conf
     resp["confidence_note"] = conf_note
     resp["evidence"] = build_evidence(resp, level)
-    return resp
+    # 统一响应出口挂载 Agent Skill 路由与渐进式加载证据（不改变原有 status/数值/兜底等级）
+    from .skills import enrich_with_skills
+    return enrich_with_skills(resp)

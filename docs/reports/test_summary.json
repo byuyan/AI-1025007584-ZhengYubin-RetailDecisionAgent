@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27 22:12:34",
+  "generated_at": "2026-12-30 16:16:55",
   "nl2sql": {
     "total": 24,
     "ex_correct": 24,
@@ -7,9 +7,9 @@
     "naive_baseline_correct": 3,
     "naive_baseline_accuracy_pct": 12.5,
     "generated_sql_audit_pass_pct": 100.0,
-    "avg_latency_ms": 8.2,
-    "p95_latency_ms": 15.1,
-    "max_latency_ms": 19.2
+    "avg_latency_ms": 11.4,
+    "p95_latency_ms": 17.6,
+    "max_latency_ms": 21.9
   },
   "security": {
     "sql_attack_cases": 12,

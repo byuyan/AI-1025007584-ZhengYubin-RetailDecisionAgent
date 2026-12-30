@@ -15,6 +15,7 @@ from retail_agent.knowledge import METRICS, TABLES, BUSINESS_RULES
 from retail_agent.tools import TOOL_CATALOG
 from retail_agent.server import QUICK_SCENARIOS
 from retail_agent.ml_models import IntentClassifier
+from retail_agent.skills import get_default_registry
 
 OUT = ROOT / "online_site"
 PKG = OUT / "pyodide_pkg"
@@ -31,6 +32,7 @@ ml = IntentClassifier(ROOT / "data" / "intent_train.json")
 meta = {
     "tools": TOOL_CATALOG, "metrics": METRICS, "tables": TABLES,
     "business_rules": BUSINESS_RULES, "quick_scenarios": QUICK_SCENARIOS, "ml_info": ml.train_info,
+    "skills": get_default_registry().catalog_for_api(),
 }
 (OUT / "meta_static.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -49,6 +51,13 @@ for p in sorted((ROOT / "prompts").glob("*.txt")):
     add_file(p, f"prompts/{p.name}")
 add_file(ROOT / "data" / "intent_train.json", "data/intent_train.json")
 add_file(ROOT / "data" / "retail.db", "data/retail.db")
+# 把全部标准 Agent Skill 包（SKILL.md 及 references/ 附件）原样打进 Pyodide 虚拟文件系统
+for sk_file in sorted((ROOT / "skills").glob("*/SKILL.md")):
+    add_file(sk_file, f"skills/{sk_file.parent.name}/SKILL.md")
+    ref_dir = sk_file.parent / "references"
+    if ref_dir.is_dir():
+        for ref_file in sorted(ref_dir.glob("*.md")):
+            add_file(ref_file, f"skills/{sk_file.parent.name}/references/{ref_file.name}")
 
 (OUT / "pyodide_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 print("Built static site at:", OUT)

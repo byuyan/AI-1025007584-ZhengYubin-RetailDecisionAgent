@@ -64,12 +64,20 @@ def main():
             page.wait_for_timeout(400)
 
             page.screenshot(path=str(SHOTS / "ui_01_home.png"))
-            manifest.append({"file": "ui_01_home.png", "caption": "系统首页驾驶舱全景（左侧深靛蓝导航轨，顶部 FineBI 风四卡实时 KPI 指标带与场景卡，右侧情景模拟控制台）", "feature": "首页与整体交互布局"})
+            manifest.append({"file": "ui_01_home.png", "caption": "系统首页驾驶舱全景（左侧深靛蓝五页签导航含「技能包 Skills」，顶部 FineBI 风四卡实时 KPI 指标带与场景卡，右侧情景模拟控制台）", "feature": "首页与整体交互布局"})
 
             page.click('.side-tab[data-tab="dict"]')
             page.wait_for_timeout(300)
             page.screenshot(path=str(SHOTS / "ui_02_dict.png"))
             manifest.append({"file": "ui_02_dict.png", "caption": "数据字典交互页（四张主题表字段、类型、口径与数据粒度说明实时可查）", "feature": "数据字典与知识库展示"})
+            page.click('.side-tab[data-tab="skills"]')
+            page.wait_for_timeout(350)
+            page.locator("details.skill-md-view summary").first.click()
+            page.wait_for_timeout(250)
+            page.evaluate("() => { const p = document.getElementById('tab-skills'); if (p) p.scrollTop = 0; }")
+            page.screenshot(path=str(SHOTS / "ui_16_skill_panel.png"))
+            manifest.append({"file": "ui_16_skill_panel.png", "caption": "Agent Skills 技能包面板：左侧“技能包 Skills”展示仓库内 8 个标准 SKILL.md 技能包卡片、绑定工具标签，点击可展开阅读对应 SKILL.md 原文", "feature": "Skill 技能包可视化与 SKILL.md 渐进式加载展示"})
+            page.click('.side-tab[data-tab="scenes"]')
             page.click('.side-tab[data-tab="scenes"]')
 
             # 归因洞察
@@ -188,8 +196,12 @@ def main():
             p2.wait_for_function("document.getElementById('engineBadge').textContent.includes('WASM 内真跑')", timeout=240000)
             p2.wait_for_timeout(800)
             ask_and_wait(p2, "上季度华东区哪类产品毛利下滑最快？")
+            page_skill_badges = p2.locator(".msg.agent .skill-badge").count()
+            print("public WASM skill badge count:", page_skill_badges, "| text:", p2.locator(".msg.agent .skill-badge").last.text_content() if page_skill_badges else "NONE")
+            p2.evaluate("() => { const m = document.querySelectorAll('.msg.agent'); const h = m[m.length-1].querySelector('.bubble-head'); if (h) h.scrollIntoView({block:'start'}); }")
+            p2.wait_for_timeout(500)
             p2.screenshot(path=str(SHOTS / "ui_15_online_public.png"))
-            manifest.append({"file": "ui_15_online_public.png", "caption": "公网在线入口真机实测：无需本地部署，在公网链接中通过浏览器 WASM 真实加载 Python 与 SQLite 并返回正确归因结论", "feature": "在线运行入口可访问性实证"})
+            manifest.append({"file": "ui_15_online_public.png", "caption": "公网在线入口真机实测（WASM 内真跑）：左侧含「技能包 Skills」页签，结果卡顶部状态徽章旁显示紫色技能徽章「技能：经营问数与归因分析」，证明公网浏览器内已真实加载并路由 SKILL.md 技能包", "feature": "在线运行入口与公网 WASM 技能机制实证"})
             ctx2.close()
             browser.close()
     finally:

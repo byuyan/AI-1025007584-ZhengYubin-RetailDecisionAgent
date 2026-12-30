@@ -86,16 +86,25 @@ def main():
             page.wait_for_timeout(600)
 
             # 片头
-            banner(page, "《零售经营数据分析决策智能体》迭代终版演示 · 郑宇彬 · 数字经济2503 · 四级兜底 + 证据链可溯")
-            page.wait_for_timeout(4500)
-            banner(page, "顶部为四卡经营 KPI 指标带，左侧深靛蓝导航轨含场景/指标库/字典/规则，右侧为情景模拟控制台")
+            banner(page, "《零售经营数据分析决策智能体》终版演示 · 郑宇彬 · 数字经济2503 · 四级兜底 + 8 个 SKILL.md 技能包")
+            page.wait_for_timeout(4200)
+            banner(page, "左侧深靛蓝五页签导航：场景 / 指标库 / 数据字典 / 反思规则 / 技能包 Skills，右侧面板可调参做情景模拟")
             page.click('.side-tab[data-tab="dict"]')
-            page.wait_for_timeout(2200)
-            page.click('.side-tab[data-tab="scenes"]')
+            page.wait_for_timeout(1800)
+            page.click('.side-tab[data-tab="skills"]')
             page.wait_for_timeout(1500)
+            banner(page, "Skill 技能包页签：仓库 skills/ 目录下 8 个标准 SKILL.md 技能包与绑定 Python 工具一一对应")
+            page.wait_for_timeout(3200)
+            page.locator("details.skill-md-view summary").first.click()
+            page.wait_for_timeout(1800)
+            banner(page, "点开第一张技能卡，可现场查看真实 SKILL.md 原文（YAML frontmatter + SOP）与渐进式披露加载")
+            page.evaluate("() => { const d = document.querySelector('details.skill-md-view'); if (d) d.scrollIntoView({block: 'center'}); }")
+            page.wait_for_timeout(3600)
+            page.click('.side-tab[data-tab="scenes"]')
+            page.wait_for_timeout(1200)
 
             # 1 归因问数
-            banner(page, "场景 1/10：自然语言问数与归因 —— 自动同环比、图表、SQL 与指标口径依据卡")
+            banner(page, "场景 1/10：自然语言问数与归因 —— 自动加载 SKILL.md 技能包（紫色技能徽章）生成归因与 SQL")
             ask(page, "上季度华东区哪类产品毛利下滑最快？")
             page.wait_for_timeout(2500)
             scroll_from_top_chat(page, steps=22)
@@ -119,7 +128,9 @@ def main():
             page.wait_for_function("document.getElementById('thinking').classList.contains('hidden') && document.querySelectorAll('.msg.agent').length >= 2", timeout=60000)
             page.wait_for_timeout(1000)
             page.evaluate("""() => { const ds = document.querySelectorAll('.msg.agent'); const el = document.getElementById('chatScroll'); const last = ds[ds.length-1]; el.scrollTop = last.offsetTop - el.offsetTop - 10; }""")
-            page.wait_for_timeout(3000)
+            banner(page, "技能路由实证：结果卡顶部显示紫色技能徽章，展开执行轨迹可见真实加载的 SKILL.md 路径与上下文节省比例")
+            page.evaluate("() => { const ds = document.querySelectorAll('.msg.agent details.trace'); if (ds.length) ds[ds.length-1].open = true; }")
+            page.wait_for_timeout(5200)
 
             # 4 口径解释与口径差
             reset(page)

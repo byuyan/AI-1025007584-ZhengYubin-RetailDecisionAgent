@@ -1,0 +1,8 @@
+{
+  "deploy_method": "lark-cli apps +deploy --dir ./online_site --app-id app_17mrprtnnzp (whole-dir upload for Pyodide MEMFS)",
+  "app_id": "app_17mrprtnnzp",
+  "release_id": "7725011631059897575",
+  "status": "finished",
+  "online_url": "https://4m1vc32qwspfs.doubao.link/app/app_17mrprtnnzp",
+  "published_at": "2026-12-30 16:30:55"
+}

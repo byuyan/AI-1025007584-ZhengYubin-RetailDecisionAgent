@@ -63,17 +63,40 @@ async function detectBackend() {
 
 async function initPyodide() {
   try {
-    if (!window.loadPyodide) {
-      $("engineBadge").textContent = "● 在线引擎准备中：下载 WebAssembly 解释器…";
-      await new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
-        s.onload = resolve; s.onerror = reject;
-        document.head.appendChild(s);
-      });
+    // 多线路有序切换：Cloudflare 线路实测下载最快，主线路与 Fastly 作为超时自动兜底，避免单点 CDN 限速卡死
+    const PYODIDE_CDNS = [
+      "https://testingcf.jsdelivr.net/pyodide/v0.26.4/full/",
+      "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/",
+      "https://fastly.jsdelivr.net/pyodide/v0.26.4/full/"
+    ];
+    let pyodide = null;
+    let lastErr = null;
+    for (let bi = 0; bi < PYODIDE_CDNS.length && !pyodide; bi++) {
+      const base = PYODIDE_CDNS[bi];
+      try {
+        if (!window.loadPyodide) {
+          $("engineBadge").textContent = "● 在线引擎准备中：下载 WebAssembly 解释器…";
+          await new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = base + "pyodide.js";
+            let settled = false;
+            const timer = setTimeout(() => { if (!settled) { settled = true; s.remove(); reject(new Error("pyodide.js 超时")); } }, 12000);
+            s.onload = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(); } };
+            s.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(new Error("pyodide.js 加载失败")); } };
+            document.head.appendChild(s);
+          });
+        }
+        $("engineBadge").textContent = "● 在线引擎准备中：初始化 Python 内核…";
+        pyodide = await Promise.race([
+          loadPyodide({ indexURL: base }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("内核初始化超时")), 30000))
+        ]);
+      } catch (err) {
+        lastErr = err;
+        pyodide = null;
+      }
     }
-    $("engineBadge").textContent = "● 在线引擎准备中：初始化 Python 内核…";
-    const pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+    if (!pyodide) throw (lastErr || new Error("所有 Pyodide CDN 均不可用"));
     $("engineBadge").textContent = "● 在线引擎准备中：装载 SQLite 与数值计算库…";
     await pyodide.loadPackage(["sqlite3", "numpy"]);
     $("engineBadge").textContent = "● 在线引擎准备中：装载本地数据库与模型文件…";
@@ -224,6 +247,14 @@ function fallbackBadge(r) {
   return `<span class="fb-badge fb-${esc(lv)}">${esc(lbl)}</span>`;
 }
 
+function skillBadge(r) {
+  const inv = r.skill_invocation;
+  if (!inv || !inv.primary_title) return "";
+  const names = (inv.active_skills || []).join(", ");
+  const tip = `Agent Skill 按需路由加载（L1→L2→L3 渐进式披露）\n主技能：${inv.primary_label || inv.primary_skill}\n协同/激活技能：${names}\n加载文件：${(inv.loaded_skill_files || []).join("、")}`;
+  return `<span class="skill-badge" title="${esc(tip)}">🧩 技能：${esc(inv.primary_title)}</span>`;
+}
+
 function confidenceBadge(r) {
   if (typeof r.confidence !== "number") return "";
   const pct = Math.round(r.confidence * 100);
@@ -260,7 +291,7 @@ function appendAgentMsg(r) {
   const id = "c_" + Math.random().toString(36).slice(2, 9);
   const [stCls, stTxt] = statusMeta(r.status);
   let html = `<div class="msg agent"><div class="avatar">睿</div><div class="bubble">`;
-  html += `<div class="bubble-head"><div class="head-badges"><span class="st-badge ${stCls}">${stTxt}</span>${fallbackBadge(r)}${confidenceBadge(r)}</div><span class="latency">耗时 ${r.elapsed_ms || 0} ms · ${r.model_mode === "local" ? "本地确定性引擎" : "大模型协同"}</span></div>`;
+  html += `<div class="bubble-head"><div class="head-badges"><span class="st-badge ${stCls}">${stTxt}</span>${fallbackBadge(r)}${skillBadge(r)}${confidenceBadge(r)}</div><span class="latency">耗时 ${r.elapsed_ms || 0} ms · ${r.model_mode === "local" ? "本地确定性引擎" : "大模型协同"}</span></div>`;
   html += singleRowCallout(r);
   html += renderMd(r.answer);
 
@@ -598,6 +629,18 @@ function renderSidebar() {
 
   const rules = (metaData.business_rules || []).map(r => `<div class="rule-item">${esc(r)}</div>`).join("");
   $("tab-rules").innerHTML = `<div style="margin-bottom:8px;font-weight:700;font-size:12.5px;color:#0f172a">系统硬性业务与安全规则</div>` + rules + `<div class="rule-item" style="border-left-color:#dc2626">权限与隐私规则：仅允许 SELECT/WITH 查询四张白名单表；拒绝手机号、身份证、真实姓名等隐私请求；所有写操作一律拒答。</div>`;
+
+  const skTab = $("tab-skills");
+  if (skTab) {
+    const skList = metaData.skills || [];
+    skTab.innerHTML = `<div class="skills-banner"><b>🧩 Agent Skills 技能包注册表（${skList.length} 个 SKILL.md）</b>技能是带触发边界与 SOP 的能力包，工具是 Python 函数。运行时按 L1 元数据路由 → L2 按需读取 SKILL.md 正文 → L3 读取 references/ 附件渐进加载。</div>` + skList.map(sk =>
+      `<div class="skill-card"><h5><span>${esc(sk.title)}</span><span class="skill-cat">${esc(sk.category)}</span></h5>` +
+      `<code class="skill-file">${esc(sk.file_path)}</code>` +
+      `<p class="skill-desc">${esc(sk.description.length > 78 ? sk.description.slice(0, 78) + "…" : sk.description)}</p>` +
+      `<div class="skill-tools-line">${(sk.allowed_tools || []).map(t => `<span class="skill-tool-chip">🔧 ${esc(t)}</span>`).join("")}</div>` +
+      `<details class="skill-md-view"><summary>展开查看 SKILL.md 全文（${sk.char_count || 0} 字符）</summary><pre class="skill-md-pre">${esc(sk.raw_markdown || sk.body_markdown || "")}</pre></details></div>`
+    ).join("");
+  }
 
   const mi = metaData.ml_info || {};
   const valAcc = ((mi.val_accuracy || 0.973) * 100).toFixed(1);

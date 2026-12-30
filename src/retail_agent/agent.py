@@ -29,6 +29,7 @@ from .memory import ConversationMemory
 from . import tools
 from .llm_client import chat_completion, is_llm_available
 from .fallback import enrich_response
+from .skills import get_default_registry
 
 DISCLAIMER = "AI 生成，仅供参考（关键经营决策须人工复核）"
 LEVEL_LABEL_P2 = "P2 反思自愈"
@@ -41,6 +42,7 @@ class RetailAgent:
         self.sessions: dict[str, ConversationMemory] = {}
         self.pending_questions: dict[str, str] = {}
         self.prompts = self._load_prompts()
+        self.skill_registry = get_default_registry()
 
     def _load_prompts(self) -> dict[str, str]:
         pdir = PROJECT_ROOT / "prompts"
@@ -101,8 +103,9 @@ class RetailAgent:
         trace.append({"step": "情景参数面板解析", "status": "pass", "detail": f"区域={spec_dict['region'] or '全国'}，品类={spec_dict['category'] or '全品类'}，参数={params}"})
         trace.append({"step": "工具调用：经营情景模拟引擎", "status": "pass", "detail": tr.get("assumption") or "库存持有成本与周转天数敏感性推演"})
         resp = self._base_resp(status="ok" if tr.get("ok") else "boundary", answer=(tr.get("summary") or tr.get("error", "")), trace=trace, t0=t0, mode="local")
-        resp.update(self._sim_view(tr, is_replen))
-        resp["table_title"] = title + " — 敏感性明细表"
+        if tr.get("ok"):
+            resp.update(self._sim_view(tr, is_replen))
+            resp["table_title"] = title + " — 敏感性明细表"
         return enrich_response(resp)
 
     def reset_session(self, session_id: str) -> None:
@@ -124,8 +127,10 @@ class RetailAgent:
 
     # ---------------- 主对话入口 ----------------
     def chat(self, message: str, session_id: str = "default", mode: str = "local") -> dict:
-        """公开对话入口：内部执行完成后统一封装四级兜底等级、结果置信度与证据链。"""
-        return enrich_response(self._chat_inner(message, session_id=session_id, mode=mode))
+        """公开对话入口：内部执行完成后统一封装四级兜底、置信度与 Skill 技能包调用链。"""
+        resp = self._chat_inner(message, session_id=session_id, mode=mode)
+        resp["question"] = message
+        return enrich_response(resp)
 
     def _chat_inner(self, message: str, session_id: str = "default", mode: str = "local") -> dict:
         t0 = time.time()
